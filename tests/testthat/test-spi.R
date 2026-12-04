@@ -213,7 +213,9 @@ test_that("national centring divides each draw by that draw's national O/E", {
   raw <- .spi_aggregate(
     fit, level = "district_year", centre = "none", verbose = FALSE
   )
-  cen <- .spi_aggregate(fit, level = "district_year", verbose = FALSE)
+  cen <- .spi_aggregate(
+    fit, level = "district_year", centre = "national", verbose = FALSE
+  )
   expect_identical(cen$centre, "national")
 
   year <- .window_year(fit$data$month, 12L)
@@ -264,14 +266,16 @@ test_that("centring cancels uncertainty shared by every district", {
 
 test_that("centre = 'none' leaves the index untouched", {
   fit <- make_expected()
-  raw <- .spi_aggregate(fit, centre = "none", verbose = FALSE)
+  raw <- .spi_aggregate(fit, verbose = FALSE)
   expect_null(raw$national)
   expect_false("national_oe" %in% names(raw$summary))
 })
 
 test_that("district_total centres on one national ratio", {
   fit <- make_expected()
-  cen <- .spi_aggregate(fit, level = "district_total", verbose = FALSE)
+  cen <- .spi_aggregate(
+    fit, level = "district_total", centre = "national", verbose = FALSE
+  )
   expect_equal(nrow(cen$national), 1L)
 })
 
@@ -280,7 +284,7 @@ test_that("a year with no detections gives NA, not Inf", {
   yr1 <- format(fit$data$month, "%Y") == "2015"
   fit$data$count[yr1] <- 0
   expect_warning(
-    cen <- .spi_aggregate(fit, verbose = FALSE),
+    cen <- .spi_aggregate(fit, centre = "national", verbose = FALSE),
     "no detections"
   )
   expect_true(all(is.na(cen$summary$spi_median[cen$summary$year == 2015])))

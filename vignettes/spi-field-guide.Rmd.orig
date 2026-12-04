@@ -186,14 +186,14 @@ These labels help decide which districts to review first. They do not establish 
 
 Set `spi_cut` to `0.80`, `0.60`, or `0.40` to focus on progressively larger relative shortfalls. These cutoffs select districts for review; they have not been validated as thresholds for taking action.
 
-| Chosen SPI cutoff | Districts included | Interpretation with national centring |
+| Chosen SPI cutoff | Districts included | Interpretation |
 | --- | --- | --- |
-| `1.00` (package default) | SPI below 1 | District O:E below national O:E |
-| `0.80` | SPI below 0.80 | District O:E >20% below national O:E |
-| `0.60` | SPI below 0.60 | District O:E >40% below national O:E |
-| `0.40` | SPI below 0.40 | District O:E >60% below national O:E |
+| `1.00` (package default) | SPI below 1 | Fewer cases than expected |
+| `0.80` | SPI below 0.80 | More than 20% fewer cases than expected |
+| `0.60` | SPI below 0.60 | More than 40% fewer cases than expected |
+| `0.40` | SPI below 0.40 | More than 60% fewer cases than expected |
 
-This table assumes `centre = "national"`, the default. With `centre = "none"`, the same cutoffs apply to the uncentred district O:E. These cutoffs help focus review; they are not validated boundaries between adequate and inadequate surveillance. Continue to review concerns from timeliness, stool adequacy, or other indicators even when a district is above the chosen SPI cutoff.
+With `centre = "national"`, the same cutoffs apply to the district ratio relative to the national ratio, so a cutoff of 0.80 selects districts whose ratio is more than 20% below the national ratio. These cutoffs help focus review; they are not validated boundaries between adequate and inadequate surveillance. Continue to review concerns from timeliness, stool adequacy, or other indicators even when a district is above the chosen SPI cutoff.
 
 Changing `spi_cut` changes which district-years enter review and how extent and persistence are assessed. The strength check still compares the 90% credible interval with 1. To use the same cutoff in the comparison, also set `spi_threshold` in `spi_compare_npafp()`. Record the cutoff with the results.
 

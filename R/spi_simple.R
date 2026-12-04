@@ -5,8 +5,9 @@
 #' assessment year from earlier NPAFP counts and population estimates,
 #' without fitting the INLA spatial and temporal model. A district's expected
 #' count is its NPAFP rate over all preceding years multiplied by its current
-#' population. The district observed-to-expected ratio is then divided by the
-#' national observed-to-expected ratio for the same year.
+#' population. SPI is the ratio of observed to expected cases. With
+#' `centre = "national"`, that ratio is also divided by the national
+#' observed-to-expected ratio for the same year.
 #'
 #' Inspect the inputs and calculation for one district with [spi_simple_explain()].
 #'
@@ -17,13 +18,11 @@
 #' 1. Add up each district's preceding NPAFP cases and preceding population
 #'    (child-years), and divide to get its historical rate.
 #' 2. Expected cases = current population x historical rate.
-#' 3. Divide observed by expected cases.
-#' 4. Divide that ratio by the national ratio, using observed and expected
-#'    totals from districts with a positive expected count. The result is SPI.
+#' 3. Divide observed by expected cases. The result is SPI.
 #'
 #' The figure works through these steps for a hypothetical district.
 #'
-#' \if{html}{\figure{spi-simple-worked-example.png}{options: width="100\%" alt="Worked simple SPI calculation for a hypothetical district: preceding cases and population give the historical rate, expected cases, the district and national observed-to-expected ratios, and the SPI"}}
+#' \if{html}{\figure{spi-simple-worked-example.png}{options: width="100\%" alt="Worked simple SPI calculation for a hypothetical district: preceding cases and population give the historical rate, expected cases, and reported over expected cases gives the SPI"}}
 #'
 #' **When the SPI cannot be calculated.** `history_check` records whether the
 #' district's history supports the calculation. `"ok"`: a positive expected
@@ -35,13 +34,14 @@
 #' all `NA`. A district with one earlier year gets an SPI; `history_years`,
 #' `history_cases` and `history_pop` show how much history lies behind it.
 #'
-#' **National centring.** The national observed-to-expected ratio is
-#' calculated from district-years with a positive expected count. Districts
-#' for which the simple SPI cannot be calculated do not contribute to national
-#' centring.
-#' If the included districts report no cases in the assessment year, the
-#' national ratio is zero and all centred SPI values are `NA`, even for
-#' districts whose `history_check` is `"ok"`.
+#' **National centring.** With `centre = "national"`, each district's
+#' observed-to-expected ratio is divided by the national ratio for the same
+#' year, so SPI compares the district with the country as well as with its
+#' own history. The national ratio is calculated from district-years with a
+#' positive expected count. Districts for which the simple SPI cannot be
+#' calculated do not contribute to it. If the included districts report no
+#' cases in the assessment year, the national ratio is zero and all centred
+#' SPI values are `NA`, even for districts whose `history_check` is `"ok"`.
 #'
 #' **Population check.** Expected cases depend on the population, so each
 #' district's population series is screened before calculation. Each
@@ -81,6 +81,9 @@
 #' @param id_col,year_col,count_col,pop_col Character. Column names in
 #'   `data` and `population`. Defaults `"district"`, `"year"`,
 #'   `"npafp_cases"` and `"population_u15"`.
+#' @param centre Character. `"none"` (default) returns the district
+#'   observed-to-expected ratio as SPI. `"national"` divides it by the
+#'   national observed-to-expected ratio for the same year.
 #' @param per Numeric. Rates are reported per this many people. Default
 #'   100000.
 #' @param verbose Logical. Print progress and a summary. Default `TRUE`.
@@ -89,9 +92,10 @@
 #'   * `summary`: one row per district and assessment year with `observed`,
 #'     `pop`, `npafp_rate`, `history_years`, `history_cases`, `history_pop`
 #'     (preceding child-years), `history_rate`, `history_check`, `expected`,
-#'     `oe`, `national_oe`, `spi` and `population_qc`. Rates are per `per`.
+#'     `oe`, `spi` and `population_qc`, plus `national_oe` with
+#'     `centre = "national"`. Rates are per `per`.
 #'   * `national`: observed, expected and the national observed-to-expected
-#'     ratio for each assessment year.
+#'     ratio for each assessment year, or `NULL` with `centre = "none"`.
 #'   * `population_qc`: the population check for each district.
 #'   * `metadata`: the arguments and data range used.
 #'
@@ -126,9 +130,11 @@ spi_simple <- function(
   first_assessment = NULL,
   last_assessment = NULL,
   min_history = 3L,
+  centre = c("none", "national"),
   per = 100000,
   verbose = TRUE
 ) {
+  centre <- match.arg(centre)
   .simple_check_args(
     data, population, id_col, year_col, count_col, pop_col, per, verbose
   )
@@ -194,18 +200,23 @@ spi_simple <- function(
   }))
 
   # --- national centring ------------------------------------------------
-  # only district-years with a positive expected count enter the ratio
-  national <- .national_oe(summary_tbl, "observed", "expected", "year") |>
-    dplyr::select("year", "national_observed", "national_expected",
-                  "national_oe")
+  national <- NULL
+  summary_tbl$spi <- summary_tbl$oe
+  if (centre == "national") {
+    # only district-years with a positive expected count enter the ratio
+    national <- .national_oe(summary_tbl, "observed", "expected", "year") |>
+      dplyr::select("year", "national_observed", "national_expected",
+                    "national_oe")
+    summary_tbl <- summary_tbl |>
+      dplyr::left_join(national |> dplyr::select("year", "national_oe"),
+                       by = "year") |>
+      dplyr::mutate(
+        national_oe = dplyr::if_else(.data$national_oe > 0,
+                                     .data$national_oe, NA_real_),
+        spi = .data$oe / .data$national_oe
+      )
+  }
   summary_tbl <- summary_tbl |>
-    dplyr::left_join(national |> dplyr::select("year", "national_oe"),
-                     by = "year") |>
-    dplyr::mutate(
-      national_oe = dplyr::if_else(.data$national_oe > 0,
-                                   .data$national_oe, NA_real_),
-      spi = .data$oe / .data$national_oe
-    ) |>
     dplyr::left_join(pop_qc$by_year, by = c("district_id", "year")) |>
     dplyr::mutate(dplyr::across(
       c("npafp_rate", "history_rate"),
@@ -214,7 +225,7 @@ spi_simple <- function(
     dplyr::select(
       "district_id", "year", "observed", "pop", "npafp_rate",
       "history_years", "history_cases", "history_pop", "history_rate",
-      "history_check", "expected", "oe", "national_oe", "spi",
+      "history_check", "expected", "oe", dplyr::any_of("national_oe"), "spi",
       "population_qc"
     ) |>
     dplyr::arrange(.data$year, .data$district_id)
@@ -241,6 +252,7 @@ spi_simple <- function(
         pop_col = pop_col,
         population_source = if (is.null(population)) "data" else
           "population",
+        centre = centre,
         per = per,
         n_districts = length(unique(annual$district_id))
       )
@@ -543,39 +555,51 @@ spi_simple <- function(
   )
   cli::cli_text("expected = pop x history_rate / {per_lab}")
   cli::cli_text("oe = observed / expected")
-  cli::cli_text("spi = oe / national_oe")
+  centred <- identical(p$centre, "national")
+  cli::cli_text(if (centred) "spi = oe / national_oe" else "spi = oe")
   cli::cli_rule()
 
   latest <- max(sm$year)
   sl <- sm[sm$year == latest, ]
-  nat <- x$national[x$national$year == latest, ]
-  nat_value <- function(column, digits = 1L) {
-    if (nrow(nat) == 0L) return("not available")
-    format(round(nat[[column]], digits), nsmall = digits, big.mark = " ")
-  }
   cli::cli_h3("Data overview ({latest})")
   cli::cli_text("Districts assessed: {nrow(sl)}")
   cli::cli_text(
     "Reported NPAFP cases (all districts): \\
      {format(sum(sl$observed), big.mark = ' ')}"
   )
-  cli::cli_text(
-    "National comparison (positive expected counts only): \\
-     {nat_value('national_observed', 0L)} reported; \\
-     {nat_value('national_expected')} expected"
-  )
-  cli::cli_text("National observed/expected: {nat_value('national_oe', 2L)}")
+  if (centred) {
+    nat <- x$national[x$national$year == latest, ]
+    nat_value <- function(column, digits = 1L) {
+      if (nrow(nat) == 0L) return("not available")
+      format(round(nat[[column]], digits), nsmall = digits, big.mark = " ")
+    }
+    cli::cli_text(
+      "National comparison (positive expected counts only): \\
+       {nat_value('national_observed', 0L)} reported; \\
+       {nat_value('national_expected')} expected"
+    )
+    cli::cli_text(
+      "National observed/expected: {nat_value('national_oe', 2L)}"
+    )
+  }
   cli::cli_text(
     "Districts with SPI below 1: {sum(sl$spi < 1, na.rm = TRUE)} of \\
      {sum(is.finite(sl$spi))}"
   )
   n_no_case <- sum(sl$history_check == "no previous case")
   n_no_year <- sum(sl$history_check == "no previous year")
-  n_no_national <- sum(sl$history_check == "ok" & !is.finite(sl$spi))
-  cli::cli_text(
-    "No SPI: {n_no_case} with no previous case, {n_no_year} with no \\
-     previous year, {n_no_national} with no positive national ratio"
-  )
+  if (centred) {
+    n_no_national <- sum(sl$history_check == "ok" & !is.finite(sl$spi))
+    cli::cli_text(
+      "No SPI: {n_no_case} with no previous case, {n_no_year} with no \\
+       previous year, {n_no_national} with no positive national ratio"
+    )
+  } else {
+    cli::cli_text(
+      "No SPI: {n_no_case} with no previous case, {n_no_year} with no \\
+       previous year"
+    )
+  }
   cli::cli_text(
     "Population flags: {sum(sl$population_qc != 'ok', na.rm = TRUE)}"
   )
@@ -589,8 +613,10 @@ spi_simple <- function(
       median_spi = round(stats::median(.data$spi, na.rm = TRUE), 2),
       below_1 = sum(.data$spi < 1, na.rm = TRUE),
       .by = "year"
-    ) |>
-    dplyr::left_join(
+    )
+  if (centred) {
+    by_year <- dplyr::left_join(
+      by_year,
       x$national |>
         dplyr::transmute(.data$year,
                          observed = .data$national_observed,
@@ -598,6 +624,7 @@ spi_simple <- function(
                          national_oe = round(.data$national_oe, 2)),
       by = "year"
     )
+  }
   print(by_year, n = Inf)
   cli::cli_rule()
   invisible(x)
@@ -707,6 +734,7 @@ spi_simple_explain <- function(x, district, year = NULL, language = "en",
 
   ok <- identical(r$history_check, "ok")
   available <- is.finite(r$spi)
+  centred <- identical(x$metadata$centre, "national")
   not_calc <- "not calculated"
   reason <- switch(
     r$history_check,
@@ -714,16 +742,24 @@ spi_simple_explain <- function(x, district, year = NULL, language = "en",
     "no previous year" = "no previous year of data",
     if (!available) "national observed / expected is unavailable or zero" else NULL
   )
+  # with national centring, the two ratios behind SPI are listed above it
+  spi_rows <- if (centred) {
+    c("District observed / expected", "National observed / expected")
+  }
+  spi_values <- if (centred) {
+    c(if (ok) num(r$oe) else not_calc, num(r$national_oe))
+  }
   out <- tibble::tibble(
     section = c(
       rep("Current reporting", 3L), rep("Previous reporting", 4L),
-      "Expected reporting", rep("SPI", 3L + !available), "Data checks"
+      "Expected reporting",
+      rep("SPI", length(spi_rows) + 1L + !available), "Data checks"
     ),
     component = c(
       "Observed NPAFP cases", "Current population under 15", "NPAFP rate",
       "Previous years", "Previous NPAFP cases", "Previous child-years",
       "Previous rate", "Expected NPAFP cases",
-      "District observed / expected", "National observed / expected", "SPI",
+      spi_rows, "SPI",
       if (!available) "Reason",
       "Population check"
     ),
@@ -733,7 +769,7 @@ spi_simple_explain <- function(x, district, year = NULL, language = "en",
       num(r$history_pop, 0),
       if (is.na(r$history_rate)) "not available" else num(r$history_rate),
       if (is.na(r$expected)) "not available" else num(r$expected),
-      if (ok) num(r$oe) else not_calc, num(r$national_oe),
+      spi_values,
       if (available) num(r$spi) else not_calc,
       reason,
       qc

@@ -1,5 +1,18 @@
 # spi (development version)
 
+### Changes
+
+* SPI is now the district's observed-to-expected ratio by default. National
+  centring is an option: `centre = "national"` in `spi_simple()`,
+  `spi_index()`, `spi_window_summary()` and `spi_rolling_index()`. Without
+  it, `$national` is `NULL` and the summary has no `national_oe` column.
+  Pass `centre = "national"` to reproduce earlier results, including the
+  Afghanistan weekly review pipeline.
+
+* The worked simple SPI figure, the model diagram and the articles describe
+  SPI as reported over expected cases, with national centring in its own
+  section.
+
 ### New features
 
 * `spi_case_date()`, `spi_case_panel()`, `spi_pop_panel()`,

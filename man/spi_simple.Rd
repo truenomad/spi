@@ -14,6 +14,7 @@ spi_simple(
   first_assessment = NULL,
   last_assessment = NULL,
   min_history = 3L,
+  centre = c("none", "national"),
   per = 1e+05,
   verbose = TRUE
 )
@@ -46,6 +47,10 @@ year in the data.}
 before assessment starts when \code{first_assessment} is not given. Default 3.
 This does not require every district to have that many earlier records.}
 
+\item{centre}{Character. \code{"none"} (default) returns the district
+observed-to-expected ratio as SPI. \code{"national"} divides it by the
+national observed-to-expected ratio for the same year.}
+
 \item{per}{Numeric. Rates are reported per this many people. Default
 100000.}
 
@@ -57,9 +62,10 @@ An \code{spi_simple} object, a list with:
 \item \code{summary}: one row per district and assessment year with \code{observed},
 \code{pop}, \code{npafp_rate}, \code{history_years}, \code{history_cases}, \code{history_pop}
 (preceding child-years), \code{history_rate}, \code{history_check}, \code{expected},
-\code{oe}, \code{national_oe}, \code{spi} and \code{population_qc}. Rates are per \code{per}.
+\code{oe}, \code{spi} and \code{population_qc}, plus \code{national_oe} with
+\code{centre = "national"}. Rates are per \code{per}.
 \item \code{national}: observed, expected and the national observed-to-expected
-ratio for each assessment year.
+ratio for each assessment year, or \code{NULL} with \code{centre = "none"}.
 \item \code{population_qc}: the population check for each district.
 \item \code{metadata}: the arguments and data range used.
 }
@@ -72,8 +78,9 @@ Calculates the surveillance performance index (SPI) for each district and
 assessment year from earlier NPAFP counts and population estimates,
 without fitting the INLA spatial and temporal model. A district's expected
 count is its NPAFP rate over all preceding years multiplied by its current
-population. The district observed-to-expected ratio is then divided by the
-national observed-to-expected ratio for the same year.
+population. SPI is the ratio of observed to expected cases. With
+\code{centre = "national"}, that ratio is also divided by the national
+observed-to-expected ratio for the same year.
 
 Inspect the inputs and calculation for one district with \code{\link[=spi_simple_explain]{spi_simple_explain()}}.
 }
@@ -84,14 +91,12 @@ enter the expectation.
 \item Add up each district's preceding NPAFP cases and preceding population
 (child-years), and divide to get its historical rate.
 \item Expected cases = current population x historical rate.
-\item Divide observed by expected cases.
-\item Divide that ratio by the national ratio, using observed and expected
-totals from districts with a positive expected count. The result is SPI.
+\item Divide observed by expected cases. The result is SPI.
 }
 
 The figure works through these steps for a hypothetical district.
 
-\if{html}{\figure{spi-simple-worked-example.png}{options: width="100\%" alt="Worked simple SPI calculation for a hypothetical district: preceding cases and population give the historical rate, expected cases, the district and national observed-to-expected ratios, and the SPI"}}
+\if{html}{\figure{spi-simple-worked-example.png}{options: width="100\%" alt="Worked simple SPI calculation for a hypothetical district: preceding cases and population give the historical rate, expected cases, and reported over expected cases gives the SPI"}}
 
 \strong{When the SPI cannot be calculated.} \code{history_check} records whether the
 district's history supports the calculation. \code{"ok"}: a positive expected
@@ -103,13 +108,14 @@ its historical rate, expected count, observed-to-expected ratio and SPI are
 all \code{NA}. A district with one earlier year gets an SPI; \code{history_years},
 \code{history_cases} and \code{history_pop} show how much history lies behind it.
 
-\strong{National centring.} The national observed-to-expected ratio is
-calculated from district-years with a positive expected count. Districts
-for which the simple SPI cannot be calculated do not contribute to national
-centring.
-If the included districts report no cases in the assessment year, the
-national ratio is zero and all centred SPI values are \code{NA}, even for
-districts whose \code{history_check} is \code{"ok"}.
+\strong{National centring.} With \code{centre = "national"}, each district's
+observed-to-expected ratio is divided by the national ratio for the same
+year, so SPI compares the district with the country as well as with its
+own history. The national ratio is calculated from district-years with a
+positive expected count. Districts for which the simple SPI cannot be
+calculated do not contribute to it. If the included districts report no
+cases in the assessment year, the national ratio is zero and all centred
+SPI values are \code{NA}, even for districts whose \code{history_check} is \code{"ok"}.
 
 \strong{Population check.} Expected cases depend on the population, so each
 district's population series is screened before calculation. Each

@@ -162,7 +162,7 @@ count_below_1 <- function(index) {
 
 dplyr::bind_rows(
   default = count_below_1(sensitivity_index()),
-  centre_none = count_below_1(sensitivity_index(centre = "none")),
+  centre_national = count_below_1(sensitivity_index(centre = "national")),
   may_to_april = count_below_1(sensitivity_index(year_end_month = 4)),
   covariates = count_below_1(sensitivity_index(
     covariates = synth$covariates,

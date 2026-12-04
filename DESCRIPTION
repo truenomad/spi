@@ -15,9 +15,9 @@ Authors@R:
     ))
 Description: Estimates expected case counts for each district and month
     using Bayesian spatial and temporal models fitted with INLA. The
-    surveillance performance index (SPI) compares observed and expected
-    counts and, by default, divides each district ratio by the national
-    ratio for the same period. Credible intervals describe uncertainty in
+    surveillance performance index (SPI) is the ratio of observed to
+    expected counts, and can optionally be divided by the national ratio
+    for the same period. Credible intervals describe uncertainty in
     expected counts. An annual SPI can also be calculated from earlier
     reporting without INLA or district boundaries.
     Functions check inputs, compare SPI with conventional reporting targets,

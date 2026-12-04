@@ -31,6 +31,13 @@ test_that("the SPI follows from its components", {
   expect_true(all(sm$history_check == "ok"))
   expect_equal(sm$expected, sm$pop * sm$history_rate / 1e5)
   expect_equal(sm$oe, sm$observed / sm$expected)
+  expect_equal(sm$spi, sm$oe)
+  expect_null(res$national)
+  expect_false("national_oe" %in% names(sm))
+
+  cen <- run_toy(toy$cases, toy$population, first_assessment = 2026,
+                 centre = "national")
+  sm <- cen$summary
   expect_equal(sm$spi, sm$oe / sm$national_oe)
   expect_equal(sum(sm$observed) / sum(sm$expected), sm$national_oe[1])
 })
@@ -54,13 +61,17 @@ test_that("history is taken from preceding years only", {
 
 test_that("other districts affect centring but not a district's expected count", {
   toy <- simple_toy()
-  before <- run_toy(toy$counts, first_assessment = 2026)$summary
+  before <- run_toy(
+    toy$counts, first_assessment = 2026, centre = "national"
+  )$summary
   changed <- toy$counts
   other_history <- changed$district != "A" & changed$year < 2026
   changed$npafp_cases[other_history] <- changed$npafp_cases[other_history] * 10
   # Extra geography columns have no role in the simple expectation.
   changed$province <- "same province"
-  after <- run_toy(changed, first_assessment = 2026)$summary
+  after <- run_toy(
+    changed, first_assessment = 2026, centre = "national"
+  )$summary
   a_before <- before[before$district == "A", ]
   a_after <- after[after$district == "A", ]
   expect_equal(a_after$expected, a_before$expected)
@@ -197,7 +208,8 @@ test_that("one previous year is enough for an SPI", {
 test_that("national centring uses only positive expected counts", {
   toy <- simple_toy()
   toy$cases$npafp_cases[toy$cases$district == "C" & toy$cases$year < 2026] <- 0
-  res <- run_toy(toy$cases, toy$population, first_assessment = 2026)
+  res <- run_toy(toy$cases, toy$population, first_assessment = 2026,
+                 centre = "national")
   sm <- res$summary
   scored <- sm[is.finite(sm$expected) & sm$expected > 0, ]
   expect_equal(nrow(scored), 4L)
@@ -211,7 +223,7 @@ test_that("national centring uses only positive expected counts", {
 test_that("a zero national ratio is counted and explained as unavailable SPI", {
   toy <- simple_toy()
   toy$counts$npafp_cases[toy$counts$year == 2026] <- 0
-  res <- run_toy(toy$counts, first_assessment = 2026)
+  res <- run_toy(toy$counts, first_assessment = 2026, centre = "national")
   expect_true(all(res$summary$history_check == "ok"))
   expect_true(all(res$summary$oe == 0))
   expect_equal(res$national$national_oe, 0)
@@ -228,13 +240,14 @@ test_that("reports distinguish all cases from those in the national comparison",
   toy <- simple_toy()
   toy$counts$npafp_cases[toy$counts$district == "C"] <- 0
   toy$counts$npafp_cases[toy$counts$district == "C" & toy$counts$year == 2026] <- 1000
-  res <- run_toy(toy$counts, first_assessment = 2026)
+  res <- run_toy(toy$counts, first_assessment = 2026, centre = "national")
   expect_equal(sum(res$summary$observed), 1050)
   expect_equal(res$national$national_observed, 50)
   expect_message(summary(res), "50 reported;")
 
   toy$counts$npafp_cases[toy$counts$year < 2026] <- 0
-  unavailable <- run_toy(toy$counts, first_assessment = 2026)
+  unavailable <- run_toy(toy$counts, first_assessment = 2026,
+                         centre = "national")
   expect_equal(nrow(unavailable$national), 0L)
   expect_message(summary(unavailable), "National observed/expected: not available")
 })
@@ -289,9 +302,20 @@ test_that("the explanation follows the calculation", {
     out$component,
     c("Observed NPAFP cases", "Current population under 15", "NPAFP rate",
       "Previous years", "Previous NPAFP cases", "Previous child-years",
-      "Previous rate", "Expected NPAFP cases",
-      "District observed / expected", "National observed / expected", "SPI",
-      "Population check")
+      "Previous rate", "Expected NPAFP cases", "SPI", "Population check")
+  )
+  expect_equal(
+    out$value[out$component == "SPI"],
+    formatC(res$summary$oe[res$summary$district == "A"], format = "f",
+            digits = 2)
+  )
+
+  cen <- run_toy(toy$cases, toy$population, first_assessment = 2026,
+                 centre = "national")
+  out <- spi_simple_explain(cen, "A", print = FALSE)
+  expect_equal(
+    out$component[9:11],
+    c("District observed / expected", "National observed / expected", "SPI")
   )
   expect_error(spi_simple_explain(res, "Z"), "No row")
 })
@@ -305,7 +329,6 @@ test_that("the explanation says when the SPI is not calculated", {
   expect_equal(val("Previous NPAFP cases"), "0")
   expect_equal(val("Previous rate"), "0.00")
   expect_equal(val("Expected NPAFP cases"), "0.00")
-  expect_equal(val("District observed / expected"), "not calculated")
   expect_equal(val("SPI"), "not calculated")
   expect_equal(val("Reason"), "no previous NPAFP case")
 })

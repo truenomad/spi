@@ -62,7 +62,7 @@ above \code{rate_target}.
 
 A unit is flagged by the SPI, meaning low relative AFP reporting, when
 \code{spi_median} is below \code{index_threshold} and the upper bound \code{spi_q95} is
-below 1, so the whole 90\% interval sits below the national level. A unit
+below 1, so the whole 90\% interval sits below 1. A unit
 whose \code{expected_total} is below \code{min_expected}, or whose SPI is missing,
 carries too little information and is left unclassified (\code{NA}).
 

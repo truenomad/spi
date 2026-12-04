@@ -14,21 +14,22 @@ vignette: >
 
 ## What does SPI measure?
 
-The surveillance performance index (SPI) compares a district's current reporting with its earlier reporting, then compares that change with the national pattern. It uses non-polio acute flaccid paralysis (NPAFP) case counts and the population under 15.
+The surveillance performance index (SPI) compares a district's current reporting with its earlier reporting. It uses non-polio acute flaccid paralysis (NPAFP) case counts and the population under 15.
 
-It is calculated in three steps:
+It is calculated in two steps:
 
 1. Estimate the expected number of NPAFP cases from the district's own earlier reporting and its current under-15 population.
-2. Divide the reported cases by the expected cases. This is the district's observed-to-expected (O/E) ratio.
-3. Divide the district's ratio by the national ratio for the same year.
+2. Divide the reported cases by the expected cases. This observed-to-expected (O/E) ratio is the SPI.
 
-An SPI of 1 means the district's ratio equals the national ratio. An SPI of 0.6 means the district's ratio is 60% of the national ratio. Check both ratios to see whether reporting fell below earlier levels: an SPI below 1 can also occur when reporting increased nationally but increased less in the district.
+An SPI of 1 means the district reported as many cases as expected. An SPI of 0.6 means it reported 60% of the expected number.
+
+To compare each district with the country as well as with its own history, set `centre = "national"`. The district's ratio is then divided by the national ratio for the same year, and an SPI of 1 means the two ratios are equal. [Interpreting SPI](spi-interpretation.html#comparing-with-the-national-ratio) explains when this helps.
 
 ## How is it different from the NPAFP rate?
 
 The conventional NPAFP rate is the number of reported cases per 100,000 children under 15 per year. It is compared with a fixed target, such as 3, regardless of the district's earlier reporting.
 
-SPI compares each district with its own history and the national ratio. A district can report fewer cases than expected from earlier years and still meet the NPAFP target. SPI can identify this decline if it is larger than the national decline. A district that has reported few cases for years can have an SPI near 1 while staying below the NPAFP target.
+SPI compares each district with its own history. A district can report fewer cases than expected from earlier years and still meet the NPAFP target. SPI can identify this decline. A district that has reported few cases for years can have an SPI near 1 while staying below the NPAFP target.
 
 The two measures answer different questions, so read them together. [Interpreting SPI](spi-interpretation.html) works through examples, and `spi_compare_npafp()` places each district-year in one of the four combinations.
 
@@ -51,7 +52,7 @@ The package calculates expected counts in two ways. Both use earlier reporting, 
 | Comparison with the NPAFP target | Yes | Yes |
 | STEPS field guide | Yes; default SPI cutoff of 0.5 | Yes; uses the credible interval |
 
-Start with the simple SPI for annual results. You can check each value by hand using case counts, population and the national ratio.
+Start with the simple SPI for annual results. You can check each value by hand using case counts and population.
 
 Use the model-based SPI when you need uncertainty intervals, monthly estimates, or more stable expected counts for districts with little reporting history.
 
@@ -97,10 +98,10 @@ comparison$metrics |>
 #> # A tibble: 1 x 5
 #>       n n_neither n_spi_only n_npafp_only n_both
 #>   <int>     <int>      <int>        <int>  <int>
-#> 1  1644       678        742           42    182
+#> 1  1644       706        714           39    185
 ```
 
-`n_spi_only` counts district-years that met the NPAFP target but had an SPI below 1. Their observed-to-expected ratio was below the national ratio, even though they met the reporting target.
+`n_spi_only` counts district-years that met the NPAFP target but had an SPI below 1. They reported fewer cases than expected from their earlier reporting, even though they met the reporting target.
 
 ## Where to go next
 

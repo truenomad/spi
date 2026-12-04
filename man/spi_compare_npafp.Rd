@@ -43,9 +43,9 @@ only. Default: 12 (calendar years).}
 
 \item{spi_threshold}{Numeric. An SPI below this value counts as below the
 threshold, subject to \code{spi_rule}. For the model-based SPI the comparison
-uses the posterior median. The reference is 1: with
-national centring, district and national observed-to-expected ratios are
-equal. Default: 1.}
+uses the posterior median. The reference is 1: reported cases equal
+expected cases or, with national centring, the district and national
+observed-to-expected ratios are equal. Default: 1.}
 
 \item{spi_rule}{Character. \code{"median"} uses \code{spi_median} alone.
 \code{"interval"} additionally requires the 90\% upper bound (\code{spi_q95}) to

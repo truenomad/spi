@@ -14,7 +14,7 @@ vignette: >
 
 
 
-The simple surveillance performance index (SPI) compares a district's reported cases with the number expected from earlier reporting, then compares that observed-to-expected ratio with the national ratio for the same year. This article works through the calculation for one district and shows how to use `spi_simple()` for all districts.
+The simple surveillance performance index (SPI) compares a district's reported cases with the number expected from its own earlier reporting. This article works through the calculation for one district and shows how to use `spi_simple()` for all districts.
 
 Every step is arithmetic that can be checked by hand.
 
@@ -80,7 +80,7 @@ Every step is arithmetic that can be checked by hand.
 }
 </style>
 
-<p><strong>The simple SPI has seven calculation steps.</strong> Each can be
+<p><strong>The simple SPI has five calculation steps.</strong> Each can be
 reproduced from the reported cases and population data.</p>
 
 <div class="spi-flow">
@@ -104,19 +104,9 @@ reproduced from the reported cases and population data.</p>
 <span>Current population × previous rate ÷ 100 000</span>
 </div>
 <div class="spi-flow-arrow">→</div>
-<div class="spi-flow-step">
-<strong>5. District O/E</strong>
-<span>Current cases ÷ expected cases</span>
-</div>
-<div class="spi-flow-arrow">→</div>
-<div class="spi-flow-step">
-<strong>6. National O/E</strong>
-<span>Total observed ÷ total expected</span>
-</div>
-<div class="spi-flow-arrow">→</div>
 <div class="spi-flow-step spi-flow-final">
-<strong>7. SPI</strong>
-<span>District O/E ÷ national O/E</span>
+<strong>5. SPI</strong>
+<span>Current cases ÷ expected cases</span>
 </div>
 </div>
 
@@ -135,7 +125,7 @@ $$
 
 In 2026, District A reported 6 NPAFP cases among 120 000 children under 15, a rate of 5.0 per 100 000. This rate tells us how many cases were reported for the size of the population.
 
-The simple SPI uses the same cases and population, together with earlier years of data. It first asks: **given what this district reported before, how many cases would we expect now?** It compares reported cases with that expected count, then compares the district's ratio with the national ratio.
+The simple SPI uses the same cases and population, together with earlier years of data. It first asks: **given what this district reported before, how many cases would we expect now?** It then compares reported cases with that expected count.
 
 ### 2. Build it step by step
 
@@ -145,7 +135,7 @@ The example is an invented country of 30 districts, with one row per district an
 ``` r
 afp |>
   dplyr::filter(district == "A")
-#> # A tibble: 5 x 4
+#> # A tibble: 5 × 4
 #>   district  year npafp_cases population_u15
 #>   <chr>    <dbl>       <dbl>          <dbl>
 #> 1 A         2022           8         100000
@@ -182,7 +172,7 @@ previous_a <- afp |>
   )
 
 previous_a
-#> # A tibble: 1 x 3
+#> # A tibble: 1 × 3
 #>   previous_cases previous_child_years previous_rate
 #>            <dbl>                <dbl>         <dbl>
 #> 1             38               430000          8.84
@@ -190,7 +180,7 @@ previous_a
 
 #### Can the simple SPI be calculated?
 
-The simple SPI requires at least one earlier year and one earlier NPAFP case. This is a requirement for calculating the index, not a threshold for how much historical information is sufficient. A district with one earlier year can receive an SPI, but that value is based on less history than one calculated from several earlier years. With no earlier year, there is no historical rate. With earlier years but no cases, the historical rate and expected count are zero, so O/E is undefined. `history_check` records which applies, and such district-years are left out of the national O/E in Step 6.
+The simple SPI requires at least one earlier year and one earlier NPAFP case. This is a requirement for calculating the index, not a threshold for how much historical information is sufficient. A district with one earlier year can receive an SPI, but that value is based on less history than one calculated from several earlier years. With no earlier year, there is no historical rate. With earlier years but no cases, the historical rate and expected count are zero, so the SPI is undefined. `history_check` records which applies.
 
 | District | Earlier years | Earlier cases | Earlier child-years | Previous rate |
 |---|---|---|---|---|
@@ -228,15 +218,16 @@ $$
 
 District A's expected count is therefore **10.60 cases**.
 
-#### Step 5. Calculate the district O/E
+#### Step 5. Calculate the SPI
 
-District A actually reported 6 cases.
+District A actually reported 6 cases. The SPI is reported cases divided by expected cases, the observed-to-expected ratio (O/E):
 
 $$
-O/E = \frac{6}{10.60} = 0.57
+\text{SPI} = \frac{\text{reported cases}}{\text{expected cases}}
+= \frac{6}{10.60} = 0.57
 $$
 
-Its observed-to-expected ratio is therefore **0.57**. Before considering what happened nationally, District A reported about 57% of its expected count.
+District A's SPI is therefore **0.57**. It reported about 57% of the cases expected from its earlier reporting.
 
 
 ``` r
@@ -245,65 +236,15 @@ current_a <- afp |>
   dplyr::mutate(
     previous_rate = previous_a$previous_rate,
     expected = population_u15 * previous_rate / 100000,
-    observed_to_expected = npafp_cases / expected
+    spi = npafp_cases / expected
   )
 
 current_a |>
-  dplyr::select(npafp_cases, population_u15, previous_rate, expected,
-                observed_to_expected)
-#> # A tibble: 1 x 5
-#>   npafp_cases population_u15 previous_rate expected observed_to_expected
-#>         <dbl>          <dbl>         <dbl>    <dbl>                <dbl>
-#> 1           6         120000          8.84     10.6                0.566
-```
-
-#### Step 6. Calculate the national O/E
-
-Reporting may also have fallen nationally in 2026. To see how District A compares, calculate expected cases for every district, then divide the total reported cases by the total expected cases. Only districts with an expected count above zero are included, and the same set of eligible districts is used in both the national observed and expected totals.
-
-$$
-O/E_{\text{national}} = \frac{\sum_{j:E_j>0} O_j}{\sum_{j:E_j>0} E_j}
-= \frac{456}{510.7}
-= 0.89
-$$
-
-
-``` r
-national <- res$summary |>
-  dplyr::filter(expected > 0) |>
-  dplyr::summarise(
-    observed = sum(observed),
-    expected = sum(expected)
-  ) |>
-  dplyr::mutate(national_oe = observed / expected)
-
-national
-#> # A tibble: 1 x 3
-#>   observed expected national_oe
-#>      <dbl>    <dbl>       <dbl>
-#> 1      456     511.       0.893
-```
-
-#### Step 7. Calculate the SPI
-
-The SPI divides the district's ratio by the national ratio:
-
-$$
-\text{SPI} = \frac{O/E_{\text{district}}}{O/E_{\text{national}}}
-= \frac{0.57}{0.89} = 0.63
-$$
-
-District A's SPI is therefore 0.63. Its observed-to-expected ratio was lower than the national ratio.
-
-
-``` r
-current_a |>
-  dplyr::mutate(spi = observed_to_expected / national$national_oe) |>
-  dplyr::select(district, observed_to_expected, spi)
-#> # A tibble: 1 x 3
-#>   district observed_to_expected   spi
-#>   <chr>                   <dbl> <dbl>
-#> 1 A                       0.566 0.634
+  dplyr::select(npafp_cases, population_u15, previous_rate, expected, spi)
+#> # A tibble: 1 × 5
+#>   npafp_cases population_u15 previous_rate expected   spi
+#>         <dbl>          <dbl>         <dbl>    <dbl> <dbl>
+#> 1           6         120000          8.84     10.6 0.566
 ```
 
 #### The whole chain for District A
@@ -314,9 +255,7 @@ $$
 \text{Earlier child-years} &= 430\,000 \\
 \text{Previous rate} &= \frac{38}{430\,000} \times 100\,000 = 8.84 \\
 \text{Expected} &= 120\,000 \times \frac{38}{430\,000} = 10.60 \\
-O/E_{\text{district}} &= \frac{6}{10.60} = 0.57 \\
-O/E_{\text{national}} &= \frac{\sum O}{\sum E} = 0.89 \\
-\text{SPI} &= \frac{0.57}{0.89} = 0.63
+\text{SPI} &= \frac{6}{10.60} = 0.57
 \end{aligned}
 $$
 
@@ -326,25 +265,16 @@ $$
 
 | SPI | Meaning |
 |---|---|
-| 1.00 | The district's observed-to-expected ratio equals the national ratio |
-| 0.80 | The district's observed-to-expected ratio is 20% below the national ratio |
-| 0.60 | The district's observed-to-expected ratio is 40% below the national ratio |
-| 1.20 | The district's observed-to-expected ratio is 20% above the national ratio |
+| 1.00 | The district reported as many cases as expected from its earlier reporting |
+| 0.80 | The district reported 20% fewer cases than expected |
+| 0.60 | The district reported 40% fewer cases than expected |
+| 1.20 | The district reported 20% more cases than expected |
 
-The observed-to-expected ratio (O/E) is reported cases divided by expected cases. SPI divides the district's O/E by the national O/E for the same year. An SPI below 1 means the district's ratio is lower than the national ratio. An SPI below 1 does not necessarily mean the district reported fewer cases than expected. For example, the district O/E could be 1.10 while the national O/E is 1.20.
-
-A district can report fewer cases than expected and still have an SPI above 1, if the whole country fell further. For example, a district that reported 90% of its expected cases in a year when the country reported 75% has an SPI of 1.20:
-
-$$
-\text{SPI} = \frac{\text{district O/E}}{\text{national O/E}}
-= \frac{0.90}{0.75} = 1.20
-$$
-
-The simple SPI compares current reporting with earlier reporting and with the national ratio. It does not establish that AFP cases were missed. Interpret it alongside the NPAFP rate and the other surveillance indicators. See [Interpreting SPI alongside AFP indicators](spi-interpretation.html).
+The simple SPI compares current reporting with the district's own earlier reporting. It does not establish that AFP cases were missed. Interpret it alongside the NPAFP rate and the other surveillance indicators. See [Interpreting SPI alongside AFP indicators](spi-interpretation.html).
 
 ### 4. Check the numbers behind the SPI
 
-To check a district's SPI, inspect the reported cases, population, earlier reporting rate, expected cases, and national ratio used in the calculation:
+To check a district's SPI, inspect the reported cases, population, earlier reporting rate and expected cases used in the calculation:
 
 | Component | District A |
 |---|---|
@@ -356,16 +286,14 @@ To check a district's SPI, inspect the reported cases, population, earlier repor
 | Previous rate | 8.84 |
 | History check (`history_check`) | ok |
 | Expected cases | 10.60 |
-| District observed/expected | 0.57 |
-| National observed/expected | 0.89 |
-| SPI | 0.63 |
+| SPI | 0.57 |
 
 If the SPI looks surprising, check:
 
 - Is the population plausible?
 - How much information from earlier years does the district have?
 - Is the expected number consistent with its earlier reporting?
-- Did reporting also change nationally?
+- Did reporting also change in other districts? See [Comparing with the national ratio](#comparing-with-the-national-ratio).
 
 All rates in the table are per 100 000 children under 15. A district that has consistently reported few cases for its population can have an SPI near 1, so check its NPAFP rate as well.
 
@@ -391,15 +319,15 @@ Printing the result gives a short summary.
 
 ``` r
 spi_results
-#>
-#> -- Simple SPI --
-#>
+#> 
+#> ── Simple SPI ──
+#> 
 #> Assessment years:   2025-2026
 #> Districts:          30
 #> Latest assessment:  2026
-#> SPI < 1:            16 (53%)
-#> SPI < 0.8:          9 (30%)
-#> SPI < 0.6:          1 (3%)
+#> SPI < 1:            21 (70%)
+#> SPI < 0.8:          13 (43%)
+#> SPI < 0.6:          2 (7%)
 #> Population flags:   1
 #> No SPI:             0
 #> Use summary() for the full report, as_tibble() for the table and
@@ -407,8 +335,6 @@ spi_results
 ```
 
 By default, assessment starts three years after the first year in the data, providing three earlier years of history. This call therefore calculates results for 2025 and 2026. District B has no SPI in 2025, its first year, because it has no earlier year. To calculate only the 2026 results used above, set `first_assessment = 2026`.
-
-If the national O/E is zero because none of the districts with a positive expected count reported a case, SPI is `NA` for every district. `history_check` can still be `"ok"`: it checks the district's earlier data, not the national ratio.
 
 `spi_simple()` can also use a separate population table and non-standard column names; see `?spi_simple` and [Preparing data for SPI](spi-data-preparation.html).
 
@@ -419,35 +345,33 @@ If the national O/E is zero because none of the districts with a positive expect
 
 ``` r
 spi_simple_explain(spi_results, "A", year = 2026)
-#>
-#> -- District A, 2026 ------------------------------------------------------------
-#>
-#> -- Current reporting --
-#>
-#> Observed NPAFP cases                6
-#> Current population under 15   120 000
-#> NPAFP rate                       5.00
-#>
-#> -- Previous reporting --
-#>
-#> Previous years                      4
-#> Previous NPAFP cases               38
-#> Previous child-years          430 000
-#> Previous rate                    8.84
-#>
-#> -- Expected reporting --
-#>
-#> Expected NPAFP cases            10.60
-#>
-#> -- SPI --
-#>
-#> District observed / expected     0.57
-#> National observed / expected     0.89
-#> SPI                              0.63
-#>
-#> -- Data checks --
-#>
-#> Population check              no flag
+#> 
+#> ── District A, 2026 ────────────────────────────────────────────────────────────
+#> 
+#> ── Current reporting ──
+#> 
+#> Observed NPAFP cases               6
+#> Current population under 15  120 000
+#> NPAFP rate                      5.00
+#> 
+#> ── Previous reporting ──
+#> 
+#> Previous years                     4
+#> Previous NPAFP cases              38
+#> Previous child-years         430 000
+#> Previous rate                   8.84
+#> 
+#> ── Expected reporting ──
+#> 
+#> Expected NPAFP cases           10.60
+#> 
+#> ── SPI ──
+#> 
+#> SPI                             0.57
+#> 
+#> ── Data checks ──
+#> 
+#> Population check             no flag
 ```
 
 Use this output to check the inputs and follow the arithmetic from the previous rate to the final SPI. When the SPI cannot be calculated, the output says so and gives the reason. The questions in section 4 can help explain an unexpected result.
@@ -471,7 +395,7 @@ The SPI uses the population to calculate expected cases, so an abrupt change in 
 ``` r
 spi_results$population_qc |>
   dplyr::filter(population_qc != "ok")
-#> # A tibble: 1 x 5
+#> # A tibble: 1 × 5
 #>   district population_qc unusual_changes largest_change years
 #>   <chr>    <chr>                   <int>          <dbl> <int>
 #> 1 B        check_history               0         0.0500     2
@@ -493,31 +417,64 @@ A flag is a reason to check the source data. A large change can reflect real pop
 ``` r
 comparison <- spi_compare_npafp(spi_results, npafp_target = 3, verbose = FALSE)
 comparison
-#>
-#> -- SPI and NPAFP classification ------------------------------------------------
+#> 
+#> ── SPI and NPAFP classification ────────────────────────────────────────────────
 #> SPI cut: 1 (median rule) | NPAFP target: 3 per 100,000 person-years
-#> 59 district-years | agreement 40.7% | kappa -0.10 | McNemar p 0.0000
-#>
-#>
-#> -- Category counts --
-#> # A tibble: 4 x 3
+#> 59 district-years | agreement 35.6% | kappa -0.05 | McNemar p 0.0000
+#> 
+#> 
+#> ── Category counts ──
+#> # A tibble: 4 × 3
 #>   category                     n   pct
 #>   <chr>                    <int> <dbl>
-#> 1 Neither below               24  40.7
-#> 2 SPI below threshold only    32  54.2
-#> 3 NPAFP below target only      3   5.1
-#> 4 Both below                   0   0
+#> 1 Neither below               20  33.9
+#> 2 SPI below threshold only    36  61  
+#> 3 NPAFP below target only      2   3.4
+#> 4 Both below                   1   1.7
 ```
 
 District-years without an SPI are left out of the comparison. [Interpreting SPI](spi-interpretation.html#absolute-and-relative-reporting) explains each category.
 
 Pass the comparison to `spi_field_guide(comparison)` to review districts using STEPS. For the simple SPI, the default cutoff is `spi_cut = 0.5`. This selects larger relative shortfalls for review; it does not measure uncertainty. [Using SPI for district review](spi-field-guide.html) explains the review labels.
 
+## Comparing with the national ratio
+
+The SPI above compares District A with its own history. If reporting fell across the whole country in 2026, most districts will have an SPI below 1. To compare each district with the country as well, set `centre = "national"`. Each district's SPI is then divided by the national observed-to-expected ratio for the same year.
+
+The national ratio is total reported cases divided by total expected cases, over districts with an expected count above zero:
+
+$$
+O/E_{\text{national}} = \frac{\sum_{j:E_j>0} O_j}{\sum_{j:E_j>0} E_j}
+= \frac{456}{510.7}
+= 0.89
+$$
+
+For District A:
+
+$$
+\text{SPI}_{\text{national}} = \frac{\text{SPI}}{O/E_{\text{national}}}
+= \frac{0.57}{0.89} = 0.63
+$$
+
+
+``` r
+res_nat <- spi_simple(
+  afp, first_assessment = 2026, centre = "national", verbose = FALSE
+)
+res_nat$national
+#> # A tibble: 1 × 4
+#>    year national_observed national_expected national_oe
+#>   <int>             <dbl>             <dbl>       <dbl>
+#> 1  2026               456              511.       0.893
+```
+
+With national centring, SPI below 1 means the district's ratio is below the national ratio, not that the district reported fewer cases than expected. A district that reported 90% of its expected cases in a year when the country reported 75% has a centred SPI of 0.90 / 0.75 = 1.20. Its own ratio stays in the `oe` column. If none of the districts with a positive expected count reported a case, the national ratio is zero and the centred SPI is `NA` for every district. [Interpreting SPI](spi-interpretation.html#comparing-with-the-national-ratio) works through both readings.
+
 ## Simple and model-based SPI
 
-Both versions compare a district's current reporting with earlier reporting and the national ratio. They calculate expected counts differently and provide different outputs.
+Both versions compare a district's current reporting with its earlier reporting. They calculate expected counts differently and provide different outputs.
 
-The simple SPI uses each district's own earlier rate unchanged. Each value can be reproduced by hand from the district's cases and population and the national ratio, and the calculation can be done in a spreadsheet. It does not quantify uncertainty, and it cannot be calculated when there is no earlier year or no earlier NPAFP case, or when the national ratio is zero.
+The simple SPI uses each district's own earlier rate unchanged. Each value can be reproduced by hand from the district's cases and population, and the calculation can be done in a spreadsheet. It does not quantify uncertainty, and it cannot be calculated when there is no earlier year or no earlier NPAFP case.
 
 The model-based SPI estimates the expected count with a spatial and temporal model. It adds uncertainty intervals and monthly estimates, and gives more stable expected counts where a district's history is short or sparse. See [Calculating the model-based SPI](spi-model.html) for that workflow.
 

@@ -12,7 +12,7 @@ spi_index(
   last_assessment = NULL,
   min_history = 3L,
   level = c("district_year", "district_month", "district_quarter", "district_total"),
-  centre = c("national", "none"),
+  centre = c("none", "national"),
   year_end_month = 12L,
   covariates = NULL,
   id_col = "district_id",
@@ -50,11 +50,10 @@ before the window it assesses. Default: 3.}
 district), "district_year" (annual SPI per district, default),
 "district_total" (single SPI per district over all assessment years).}
 
-\item{centre}{Character. "national" (default) divides each period's SPI
-draws and summaries by that period's national observed-to-expected
-ratio, so SPI compares each district
-with the country in that period. "none" returns the district
-observed-to-expected ratio without this adjustment.}
+\item{centre}{Character. "none" (default) returns the district
+observed-to-expected ratio. "national" divides each period's SPI draws
+and summaries by that period's national observed-to-expected ratio, so
+SPI compares each district with the country in that period.}
 
 \item{year_end_month}{Integer 1 to 12. Month in which the assessment year
 closes, for \code{level = "district_year"}. The default, 12, gives calendar
@@ -112,7 +111,8 @@ as low-information.}
 \item{centre}{The \code{centre} argument used.}
 \item{national}{Tibble of the national observed-to-expected ratio per
 period (\code{national_observed}, \code{national_expected}, \code{national_oe},
-\code{districts}), or \code{NULL} when \code{centre = "none"}. \code{national_expected} is
+\code{districts}) with \code{centre = "national"}, otherwise \code{NULL}.
+\code{national_expected} is
 the median of the summed expected draws.}
 \item{windows}{Tibble with one row per assessment year: \code{year},
 \code{window_start}, \code{window_end}, \code{training_start}, \code{training_end} (first
@@ -122,8 +122,8 @@ days of months), \code{months} and \code{districts}.}
 }
 \description{
 Computes posterior draws of the Surveillance Performance Index, the
-ratio of observed to expected counts, centred by default on the national
-ratio for each period. Each assessment year's expected counts are estimated
+ratio of observed to expected counts. Each assessment year's expected
+counts are estimated
 from preceding years only. For every assessment year, \code{\link[=spi_expected]{spi_expected()}} is
 refitted on the months before it. The assessment year's counts are masked
 (set to \code{NA}), so the model predicts them from the earlier months, and later
@@ -131,12 +131,12 @@ months are dropped. The year's observed counts are then compared with that
 prediction. At least \code{min_history} years of history are required before the
 first assessment year.
 
-The credible interval describes uncertainty in expected counts. With
-national centring, SPI = 1 means the district and national
-observed-to-expected ratios are equal. SPI below 1 means the district
-ratio is lower. With \code{centre = "none"}, SPI below 1 means the district
-reported fewer cases than its own expected count. The model
-defaults are those of \code{\link[=spi_expected]{spi_expected()}}, which are the paper specification.
+The credible interval describes uncertainty in expected counts. SPI below
+1 means the district reported fewer cases than its expected count. With
+\code{centre = "national"}, SPI is also divided by the national
+observed-to-expected ratio, and SPI below 1 means the district ratio is
+below the national ratio. The model defaults are those of
+\code{\link[=spi_expected]{spi_expected()}}, which are the paper specification.
 }
 \details{
 For aggregated levels, observed counts are summed within each grouping,

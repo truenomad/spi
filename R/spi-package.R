@@ -18,11 +18,10 @@ utils::globalVariables(c(
 #'
 #' @section Interpreting SPI:
 #' The surveillance performance index (SPI) divides reported cases by
-#' expected cases. By default, it then divides the district ratio by the
-#' national ratio for the same period. SPI below 1 means the district's
-#' ratio is below the national ratio. With `centre = "none"` in
-#' [spi_index()], SPI below 1 means the district reported fewer cases than
-#' its own expected count.
+#' expected cases. SPI below 1 means the district reported fewer cases than
+#' expected from its own earlier reporting. With `centre = "national"`, the
+#' district ratio is also divided by the national ratio for the same period,
+#' and SPI below 1 means the district's ratio is below the national ratio.
 #'
 #' The model-based SPI includes credible intervals for uncertainty in
 #' expected counts. Reported counts are held fixed in these intervals.
