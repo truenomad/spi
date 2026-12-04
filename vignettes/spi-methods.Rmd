@@ -7,18 +7,26 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-SPI compares a district's current reporting with earlier reporting and the national pattern. It divides reported cases by expected cases, then divides the result by the national ratio for the same period. The simple SPI calculates expected counts from the district's own earlier rate. The model-based SPI estimates them with a spatial and temporal model. This article explains both calculations and their limitations. For worked examples, see [Calculating the simple SPI](spi-simple.html) and [Calculating the model-based SPI](spi-model.html).
+SPI compares a district's current reporting with its earlier reporting. It divides reported cases by expected cases. The simple SPI calculates expected counts from the district's own earlier rate. The model-based SPI estimates them with a spatial and temporal model. This article explains both calculations and their limitations. For worked examples, see [Calculating the simple SPI](spi-simple.html) and [Calculating the model-based SPI](spi-model.html).
 
 ## The comparison
 
-For district $i$ and assessment year $t$, let $O_{it}$ be the reported NPAFP count and $E_{it}$ the expected count, estimated from years before $t$ only. The district's observed-to-expected ratio is $O_{it}/E_{it}$. SPI divides it by the national ratio for the same year:
+For district $i$ and assessment year $t$, let $O_{it}$ be the reported NPAFP count and $E_{it}$ the expected count, estimated from years before $t$ only. SPI is the district's observed-to-expected ratio:
 
 $$
-\text{SPI}_{it} = \frac{O_{it}/E_{it}}{r_t}, \qquad
+\text{SPI}_{it} = \frac{O_{it}}{E_{it}}
+$$
+
+An SPI of 1 means the district reported as many cases as expected from its earlier reporting. The two methods differ in how they calculate $E_{it}$.
+
+With `centre = "national"`, SPI is also divided by the national ratio for the same year, so that a proportional change shared by every district does not move each district's SPI:
+
+$$
+\text{SPI}^{\text{national}}_{it} = \frac{O_{it}/E_{it}}{r_t}, \qquad
 r_t = \frac{\sum_j O_{jt}}{\sum_j E_{jt}}
 $$
 
-An SPI of 1 means the district's ratio equals the national ratio. The two methods differ in how they calculate $E_{it}$ and which districts they include in the national sums.
+A centred SPI of 1 means the district's ratio equals the national ratio.
 
 | | Simple SPI | Model-based SPI |
 | --- | --- | --- |
@@ -26,7 +34,7 @@ An SPI of 1 means the district's ratio equals the national ratio. The two method
 | Population adjustment | Expected count is current population times the earlier rate | Log exposure as an offset, a term whose coefficient is fixed at 1 |
 | Information from other districts | None | Partial pooling and a spatial effect, with more influence where a district's own data provide little information |
 | Seasonality and year effects | None; annual counts only | Harmonic seasonality and an exchangeable year effect |
-| National centring | Always applied | Default; `centre = "none"` returns the uncentred ratio |
+| National centring | Optional, with `centre = "national"` | Optional, with `centre = "national"` |
 | Uncertainty | None; one value per district-year | Posterior medians and 90% credible intervals, reflecting uncertainty in expected counts |
 
 ## The simple SPI
@@ -44,10 +52,16 @@ Here $P_i$ is earlier exposure in child-years, and all rates in the equations ar
 **Index.** $E_{it} = P_{it} \, r_i$, calculated as $P_{it} Y_i / P_i$, and
 
 $$
-\text{SPI}_{it} = \frac{Y_{it}/E_{it}}{\sum_{j:E_{jt}>0} Y_{jt} \big/ \sum_{j:E_{jt}>0} E_{jt}}
+\text{SPI}_{it} = \frac{Y_{it}}{E_{it}}
 $$
 
-The national observed-to-expected ratio is calculated from district-years with a positive expected count. Districts with no positive expectation do not contribute to national centring. A zero national ratio gives `NA` for every district's SPI, including those with `history_check = "ok"`.
+With `centre = "national"`, the national ratio is
+
+$$
+r_t = \sum_{j:E_{jt}>0} Y_{jt} \Big/ \sum_{j:E_{jt}>0} E_{jt},
+$$
+
+calculated from district-years with a positive expected count. Districts with no positive expectation do not contribute to it. A zero national ratio gives `NA` for every district's centred SPI, including those with `history_check = "ok"`.
 
 **Population check.** Each district's consecutive-year change in log population is compared with the median change across districts in the same year. A change is unusual when its deviation lies outside Tukey's far-out fences (three interquartile ranges beyond the quartiles) and has absolute magnitude greater than $\log(1.1)$. This is a multiplicative threshold relative to the median growth factor: above 1.1 or below $1/1.1$, rather than a symmetric 10% change in population. Fences are calculated from all available consecutive-year deviations; fewer than four deviations give no change flags.
 
@@ -96,7 +110,7 @@ Optional covariates add $x_{it}^{\top}\beta$ to the linear predictor. They are n
 
 Reported counts reflect both underlying NPAFP incidence and surveillance reporting. `spi_index()` estimates each year's expected counts from preceding years only.
 
-### National centring and uncertainty
+### Uncertainty and national centring
 
 For district $i$ and year $y$, let $O_{iy}$ be the annual observed count. Within each posterior draw $s$, sum the monthly expected counts first:
 
@@ -105,25 +119,31 @@ E_{iy}^{(s)} = \sum_{t:\,y(t)=y}\mu_{it}^{(s)}, \qquad
 \widetilde E_{iy} = \operatorname{median}_s E_{iy}^{(s)}.
 $$
 
-The annual median is therefore taken after summing months. The default index is calculated for each draw as
+The annual median is therefore taken after summing months. The index is calculated for each draw as
 
 $$
-\text{SPI}_{iy}^{(s)} = \frac{O_{iy}/E_{iy}^{(s)}}{r_y^{(s)}}, \qquad
+\text{SPI}_{iy}^{(s)} = \frac{O_{iy}}{E_{iy}^{(s)}}
+$$
+
+SPI medians and credible intervals summarise these draws. They reflect uncertainty in the expected counts, conditional on observed counts, and do not include extra variation from simulated future counts. In particular, zero observed cases give zero SPI in every draw when the expected counts are positive.
+
+With `centre = "national"`, each draw is also divided by the national ratio from the same draw:
+
+$$
+\text{SPI}_{iy}^{\text{national}\,(s)} = \frac{O_{iy}/E_{iy}^{(s)}}{r_y^{(s)}}, \qquad
 r_y^{(s)} = \frac{\sum_i O_{iy}}{\sum_i E_{iy}^{(s)}}
 $$
 
-The national ratio is calculated within the same draw as the district ratio. Uncertainty shared by every district in a year, such as a common year effect, therefore cancels before the medians and credible intervals are taken. Within each draw, the expected-count-weighted mean of the centred index is exactly 1. SPI medians and credible intervals summarise the centred draws. They reflect uncertainty in the expected counts, conditional on observed counts, and do not include extra variation from simulated future counts. `spi_dy$national` reports $\sum_i O_{iy}$ divided by the median of $\sum_i E_{iy}^{(s)}$. In particular, zero observed cases give zero SPI in every draw when the expected counts and national ratio are positive.
-
-National sums include rows with finite observed counts and finite, positive expected counts. A year with no observed cases nationally has an undefined centred SPI, returned as `NA`. `centre = "none"` returns the uncentred observed-to-expected ratio.
+Uncertainty shared by every district in a year, such as a common year effect, then cancels before the medians and credible intervals are taken. Within each draw, the expected-count-weighted mean of the centred index is exactly 1. `spi_dy$national` reports $\sum_i O_{iy}$ divided by the median of $\sum_i E_{iy}^{(s)}$. National sums include rows with finite observed counts and finite, positive expected counts. A year with no observed cases nationally has an undefined centred SPI, returned as `NA`.
 
 ## Limitations
 
-These limits follow from how the reference is estimated and how the ratio is centred:
+These limits follow from how the reference is estimated and, with national centring, how the ratio is centred:
 
 | Limitation | What to check |
 | --- | --- |
 | Persistent low reporting can become the baseline | A district with years of low reporting can have an SPI near 1. Keep the conventional NPAFP target as an external benchmark; persistent failure to meet it remains a reason for closer review. |
-| National change is removed when `centre = "national"` | Review the national observed-to-expected ratio in `spi_dy$national` separately. SPI describes relative district differences, so a shared decline can leave district SPI values largely unchanged. Also inspect absolute reporting rates and counts. |
+| A national change moves every district | Without centring, a decline shared by every district lowers each district's SPI. With `centre = "national"` the shared change is removed, so a shared decline can leave district SPI values largely unchanged; review the national observed-to-expected ratio in `spi_dy$national` separately. Also inspect absolute reporting rates and counts. |
 | Population and boundary errors affect the comparison | Population error affects both expected counts and the conventional rate. Check denominators and use consistent boundaries across years, especially after district splits or mergers. |
 | Simple SPI can be unstable with little history | The earlier rate is used unchanged, even when based on a single case. Review earlier years, cases and child-years. With no earlier case or year, SPI is unavailable. |
 | Model-based estimates use more information from other districts when history is limited | Sparse reporting histories give the model less district-specific information. Review the available history and uncertainty before interpreting changes. |

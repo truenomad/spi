@@ -22,6 +22,7 @@ spi_rolling_index(
   pop_col = "u15_pop",
   adequate_values = "Yes",
   person_time = "window",
+  centre = c("none", "national"),
   rate_target = 3,
   index_threshold = 0.8,
   min_expected = 1,
@@ -69,7 +70,8 @@ Defaults: \code{"year"} and \code{"u15_pop"}. The district column is \code{cols$
 \item{adequate_values}{Character. Values of the stool adequacy column
 that count as adequate. Default: \code{"Yes"}.}
 
-\item{person_time}{See \code{\link[=spi_window_summary]{spi_window_summary()}}. Default: \code{"window"}.}
+\item{person_time, centre}{See \code{\link[=spi_window_summary]{spi_window_summary()}}. Defaults:
+\code{"window"} and \code{"none"}.}
 
 \item{rate_target, index_threshold, min_expected, rate_multiplier, annualise}{See \code{\link[=spi_window_classify]{spi_window_classify()}}. Defaults: 3, 0.8, 1, 100000 and \code{FALSE}.}
 
@@ -88,7 +90,7 @@ Builds the rolling-window SPI table for districts, or for a parent level
 such as the province. The SPI describes low relative AFP reporting: it
 compares the non-polio AFP cases each unit reported over the window with
 the number expected from \code{\link[=spi_expected]{spi_expected()}}, as an observed-to-expected
-ratio centred on the national ratio. The table also sets the NPAFP rate
+ratio. The table also sets the NPAFP rate
 against its target. See \code{\link[=spi_window_summary]{spi_window_summary()}} for the window and how it
 differs from \code{\link[=spi_index]{spi_index()}}, and \code{\link[=spi_window_classify]{spi_window_classify()}} for the
 classification.
@@ -102,7 +104,8 @@ also adds stool adequacy over the window from the \code{adequate_stool} column:
 rows with a blank value are left out and a value in \code{adequate_values}
 counts as adequate.
 
-The defaults reproduce the weekly polio review pipeline for Afghanistan.
+With \code{centre = "national"}, the defaults reproduce the weekly polio review
+pipeline for Afghanistan.
 }
 \examples{
 \dontrun{

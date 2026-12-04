@@ -9,11 +9,12 @@
 #' @description
 #' Reads the SPI over the months in `window` from a single [spi_expected()]
 #' fit on the full history. Observed counts and expected counts are summed
-#' over the window inside each posterior draw, divided, and centred on the
-#' national observed-to-expected ratio of the same draw, so SPI = 1 is the
-#' national level. With `parents`, a parent unit such as a province is the
-#' sum of its districts inside each draw, so the two levels agree on how much
-#' was expected. The summation and centring are those [spi_index()] uses.
+#' over the window inside each posterior draw and divided. With
+#' `centre = "national"`, the ratio is also divided by the national
+#' observed-to-expected ratio of the same draw. With `parents`, a parent unit
+#' such as a province is the sum of its districts inside each draw, so the
+#' two levels agree on how much was expected. The summation and centring are
+#' those [spi_index()] uses.
 #'
 #' This differs from [spi_index()]. `spi_index()` refits the model once per
 #' assessment year on the months before that year, with the year's own counts
@@ -38,20 +39,26 @@
 #'   is the number of months in `window`; with `"observed"` it is the number
 #'   of window months present in the fit. The two agree when every window
 #'   month is in the fit.
+#' @param centre Character. `"none"` (default) returns the observed-to-expected
+#'   ratio over the window. `"national"` divides it by the national ratio
+#'   over the same window, within each posterior draw.
 #'
 #' @return Tibble with one row per unit: the unit column, `observed`,
 #'   `pop_u15` (annual denominator), `months` (window months in the fit),
 #'   `expected_total` (posterior median expected count), `spi_median`,
-#'   `spi_mean`, `spi_q05`, `spi_q10`, `spi_q90`, `spi_q95` and
-#'   `national_oe` (summed observed over the median summed expected count).
+#'   `spi_mean`, `spi_q05`, `spi_q10`, `spi_q90` and `spi_q95`. With
+#'   `centre = "national"` it also has `national_oe` (summed observed over
+#'   the median summed expected count).
 #'
 #' @seealso [spi_window_classify()], [spi_rolling_index()]
 #' @family spi rolling window functions
 #' @export
 spi_window_summary <- function(fit, window, id_col = "adm2_guid",
                                parents = NULL,
-                               person_time = c("window", "observed")) {
+                               person_time = c("window", "observed"),
+                               centre = c("none", "national")) {
   person_time <- match.arg(person_time)
+  centre <- match.arg(centre)
   .roll_need_fit(fit, id_col)
   if (!inherits(window, "Date") || length(window) == 0L) {
     cli::cli_abort("{.arg window} must be a non-empty Date vector.")
@@ -81,7 +88,7 @@ spi_window_summary <- function(fit, window, id_col = "adm2_guid",
       id_col = unit_col
     ),
     level = "district_total",
-    centre = "national",
+    centre = centre,
     verbose = FALSE
   )$summary
 
@@ -139,7 +146,7 @@ spi_window_summary <- function(fit, window, id_col = "adm2_guid",
 #'
 #' A unit is flagged by the SPI, meaning low relative AFP reporting, when
 #' `spi_median` is below `index_threshold` and the upper bound `spi_q95` is
-#' below 1, so the whole 90% interval sits below the national level. A unit
+#' below 1, so the whole 90% interval sits below 1. A unit
 #' whose `expected_total` is below `min_expected`, or whose SPI is missing,
 #' carries too little information and is left unclassified (`NA`).
 #'
@@ -263,7 +270,7 @@ spi_window_classify <- function(summary, rate_target = 3,
 #' such as the province. The SPI describes low relative AFP reporting: it
 #' compares the non-polio AFP cases each unit reported over the window with
 #' the number expected from [spi_expected()], as an observed-to-expected
-#' ratio centred on the national ratio. The table also sets the NPAFP rate
+#' ratio. The table also sets the NPAFP rate
 #' against its target. See [spi_window_summary()] for the window and how it
 #' differs from [spi_index()], and [spi_window_classify()] for the
 #' classification.
@@ -277,7 +284,8 @@ spi_window_classify <- function(summary, rate_target = 3,
 #' rows with a blank value are left out and a value in `adequate_values`
 #' counts as adequate.
 #'
-#' The defaults reproduce the weekly polio review pipeline for Afghanistan.
+#' With `centre = "national"`, the defaults reproduce the weekly polio review
+#' pipeline for Afghanistan.
 #'
 #' @param fit Optional [spi_expected()] result with draws kept. Default:
 #'   `NULL`.
@@ -303,7 +311,8 @@ spi_window_classify <- function(summary, rate_target = 3,
 #'   Defaults: `"year"` and `"u15_pop"`. The district column is `cols$id`.
 #' @param adequate_values Character. Values of the stool adequacy column
 #'   that count as adequate. Default: `"Yes"`.
-#' @param person_time See [spi_window_summary()]. Default: `"window"`.
+#' @param person_time,centre See [spi_window_summary()]. Defaults:
+#'   `"window"` and `"none"`.
 #' @param rate_target,index_threshold,min_expected,rate_multiplier,annualise
 #'   See [spi_window_classify()]. Defaults: 3, 0.8, 1, 100000 and `FALSE`.
 #' @param n_draws,seed Passed to [spi_expected()]. Defaults: 1000 and 42.
@@ -332,7 +341,8 @@ spi_rolling_index <- function(fit = NULL, as_of, window_months = 12L,
                               surveillance_types = "AFP",
                               pop_year_col = "year", pop_col = "u15_pop",
                               adequate_values = "Yes",
-                              person_time = "window", rate_target = 3,
+                              person_time = "window",
+                              centre = c("none", "national"), rate_target = 3,
                               index_threshold = 0.8, min_expected = 1,
                               rate_multiplier = 1e5, annualise = FALSE,
                               n_draws = 1000L, seed = 42L, ...) {
@@ -370,7 +380,8 @@ spi_rolling_index <- function(fit = NULL, as_of, window_months = 12L,
   out <- fit |>
     spi_window_summary(
       window,
-      id_col = m$id, parents = parents, person_time = person_time
+      id_col = m$id, parents = parents, person_time = person_time,
+      centre = match.arg(centre)
     ) |>
     spi_window_classify(
       rate_target = rate_target, index_threshold = index_threshold,

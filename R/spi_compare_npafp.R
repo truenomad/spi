@@ -51,9 +51,9 @@
 #'   only. Default: 12 (calendar years).
 #' @param spi_threshold Numeric. An SPI below this value counts as below the
 #'   threshold, subject to `spi_rule`. For the model-based SPI the comparison
-#'   uses the posterior median. The reference is 1: with
-#'   national centring, district and national observed-to-expected ratios are
-#'   equal. Default: 1.
+#'   uses the posterior median. The reference is 1: reported cases equal
+#'   expected cases or, with national centring, the district and national
+#'   observed-to-expected ratios are equal. Default: 1.
 #' @param spi_rule Character. `"median"` uses `spi_median` alone.
 #'   `"interval"` additionally requires the 90% upper bound (`spi_q95`) to
 #'   be below 1. This requires stronger evidence of a relative reporting

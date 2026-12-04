@@ -9,7 +9,8 @@ spi_window_summary(
   window,
   id_col = "adm2_guid",
   parents = NULL,
-  person_time = c("window", "observed")
+  person_time = c("window", "observed"),
+  centre = c("none", "national")
 )
 }
 \arguments{
@@ -32,22 +33,28 @@ population in \code{fit$data$pop}. With \code{"window"} (default) the denominato
 is the number of months in \code{window}; with \code{"observed"} it is the number
 of window months present in the fit. The two agree when every window
 month is in the fit.}
+
+\item{centre}{Character. \code{"none"} (default) returns the observed-to-expected
+ratio over the window. \code{"national"} divides it by the national ratio
+over the same window, within each posterior draw.}
 }
 \value{
 Tibble with one row per unit: the unit column, \code{observed},
 \code{pop_u15} (annual denominator), \code{months} (window months in the fit),
 \code{expected_total} (posterior median expected count), \code{spi_median},
-\code{spi_mean}, \code{spi_q05}, \code{spi_q10}, \code{spi_q90}, \code{spi_q95} and
-\code{national_oe} (summed observed over the median summed expected count).
+\code{spi_mean}, \code{spi_q05}, \code{spi_q10}, \code{spi_q90} and \code{spi_q95}. With
+\code{centre = "national"} it also has \code{national_oe} (summed observed over
+the median summed expected count).
 }
 \description{
 Reads the SPI over the months in \code{window} from a single \code{\link[=spi_expected]{spi_expected()}}
 fit on the full history. Observed counts and expected counts are summed
-over the window inside each posterior draw, divided, and centred on the
-national observed-to-expected ratio of the same draw, so SPI = 1 is the
-national level. With \code{parents}, a parent unit such as a province is the
-sum of its districts inside each draw, so the two levels agree on how much
-was expected. The summation and centring are those \code{\link[=spi_index]{spi_index()}} uses.
+over the window inside each posterior draw and divided. With
+\code{centre = "national"}, the ratio is also divided by the national
+observed-to-expected ratio of the same draw. With \code{parents}, a parent unit
+such as a province is the sum of its districts inside each draw, so the
+two levels agree on how much was expected. The summation and centring are
+those \code{\link[=spi_index]{spi_index()}} uses.
 
 This differs from \code{\link[=spi_index]{spi_index()}}. \code{spi_index()} refits the model once per
 assessment year on the months before that year, with the year's own counts

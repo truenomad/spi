@@ -20,7 +20,7 @@ roll_parents <- function() {
 test_that("spi_window_summary sums the window inside each draw", {
   fit <- roll_fit()
   months <- as.Date(c("2024-01-01", "2024-02-01"))
-  r <- spi_window_summary(fit, months)
+  r <- spi_window_summary(fit, months, centre = "national")
   expect_equal(r$adm2_guid, c("D1", "D2", "D3"))
   expect_true(all(c("observed", "pop_u15", "months", "expected_total",
                     "spi_median", "spi_q05", "spi_q95", "national_oe")
@@ -32,10 +32,15 @@ test_that("spi_window_summary sums the window inside each draw", {
   expect_equal(r$pop_u15, c(1e5, 2e5, 5e4))
   expect_equal(r$spi_median, c(1, 1, 1))
 
-  jan <- spi_window_summary(fit, months[1])
+  jan <- spi_window_summary(fit, months[1], centre = "national")
   expect_equal(jan$observed, c(1, 2, 0))
   expect_equal(jan$months, rep(1L, 3))
   expect_equal(jan$spi_median, c(1, 1, 0) / (3 / 3.5))
+
+  # without centring, SPI is observed over expected and has no national ratio
+  raw <- spi_window_summary(fit, months[1])
+  expect_equal(raw$spi_median, c(1, 1, 0))
+  expect_false("national_oe" %in% names(raw))
 
   p <- spi_window_summary(fit, months, parents = roll_parents())
   expect_equal(p$adm1_guid, c("P1", "P2"))

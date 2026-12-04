@@ -2,8 +2,8 @@
 #'
 #' @description
 #' Computes posterior draws of the Surveillance Performance Index, the
-#' ratio of observed to expected counts, centred by default on the national
-#' ratio for each period. Each assessment year's expected counts are estimated
+#' ratio of observed to expected counts. Each assessment year's expected
+#' counts are estimated
 #' from preceding years only. For every assessment year, [spi_expected()] is
 #' refitted on the months before it. The assessment year's counts are masked
 #' (set to `NA`), so the model predicts them from the earlier months, and later
@@ -11,12 +11,12 @@
 #' prediction. At least `min_history` years of history are required before the
 #' first assessment year.
 #'
-#' The credible interval describes uncertainty in expected counts. With
-#' national centring, SPI = 1 means the district and national
-#' observed-to-expected ratios are equal. SPI below 1 means the district
-#' ratio is lower. With `centre = "none"`, SPI below 1 means the district
-#' reported fewer cases than its own expected count. The model
-#' defaults are those of [spi_expected()], which are the paper specification.
+#' The credible interval describes uncertainty in expected counts. SPI below
+#' 1 means the district reported fewer cases than its expected count. With
+#' `centre = "national"`, SPI is also divided by the national
+#' observed-to-expected ratio, and SPI below 1 means the district ratio is
+#' below the national ratio. The model defaults are those of
+#' [spi_expected()], which are the paper specification.
 #'
 #' @param cases Tibble with the district identifier (see `id_col`), `month`
 #'   (Date) and `count`. One row per district-month, covering the history and
@@ -36,11 +36,10 @@
 #' @param level Character. Aggregation level: "district_month" (monthly SPI per district), "district_quarter" (calendar-quarter SPI per
 #'   district), "district_year" (annual SPI per district, default),
 #'   "district_total" (single SPI per district over all assessment years).
-#' @param centre Character. "national" (default) divides each period's SPI
-#'   draws and summaries by that period's national observed-to-expected
-#'   ratio, so SPI compares each district
-#'   with the country in that period. "none" returns the district
-#'   observed-to-expected ratio without this adjustment.
+#' @param centre Character. "none" (default) returns the district
+#'   observed-to-expected ratio. "national" divides each period's SPI draws
+#'   and summaries by that period's national observed-to-expected ratio, so
+#'   SPI compares each district with the country in that period.
 #' @param year_end_month Integer 1 to 12. Month in which the assessment year
 #'   closes, for `level = "district_year"`. The default, 12, gives calendar
 #'   years. Any other value gives a non-calendar reporting year:
@@ -88,7 +87,8 @@
 #'   \item{centre}{The `centre` argument used.}
 #'   \item{national}{Tibble of the national observed-to-expected ratio per
 #'     period (`national_observed`, `national_expected`, `national_oe`,
-#'     `districts`), or `NULL` when `centre = "none"`. `national_expected` is
+#'     `districts`) with `centre = "national"`, otherwise `NULL`.
+#'     `national_expected` is
 #'     the median of the summed expected draws.}
 #'   \item{windows}{Tibble with one row per assessment year: `year`,
 #'     `window_start`, `window_end`, `training_start`, `training_end` (first
@@ -162,7 +162,7 @@ spi_index <- function(
     "district_quarter",
     "district_total"
   ),
-  centre = c("national", "none"),
+  centre = c("none", "national"),
   year_end_month = 12L,
   covariates = NULL,
   id_col = "district_id",
@@ -364,7 +364,7 @@ spi_index <- function(
   cases = NULL,
   boundaries = NULL,
   level = "district_year",
-  centre = "national",
+  centre = "none",
   min_expected = 1,
   year_end_month = 12L,
   verbose = TRUE

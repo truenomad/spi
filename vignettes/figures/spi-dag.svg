@@ -26,30 +26,23 @@
 <text x="860" y="472" font-size="19" fill="#222222" font-weight="bold" text-anchor="middle" dominant-baseline="middle">Reported NPAFP</text>
 <text x="860" y="498" font-size="19" fill="#222222" font-weight="bold" text-anchor="middle" dominant-baseline="middle">count</text>
 <text x="860" y="524" font-size="15" fill="#666666" font-style="italic" text-anchor="middle" dominant-baseline="middle">assessment year</text>
-<rect x="1050" y="105" width="260" height="110" rx="2" fill="white" stroke="#222222" stroke-width="1.6"/>
-<text x="1180" y="141" font-size="19" fill="#222222" font-weight="bold" text-anchor="middle" dominant-baseline="middle">District observed-</text>
-<text x="1180" y="167" font-size="19" fill="#222222" font-weight="bold" text-anchor="middle" dominant-baseline="middle">to-expected ratio</text>
-<text x="1180" y="193" font-size="15" fill="#666666" font-style="italic" text-anchor="middle" dominant-baseline="middle">reported &#247; expected</text>
-<rect x="1050" y="435" width="260" height="110" rx="2" fill="white" stroke="#222222" stroke-width="1.6"/>
-<text x="1180" y="471" font-size="19" fill="#222222" font-weight="bold" text-anchor="middle" dominant-baseline="middle">National observed-</text>
-<text x="1180" y="497" font-size="19" fill="#222222" font-weight="bold" text-anchor="middle" dominant-baseline="middle">to-expected ratio</text>
-<text x="1180" y="523" font-size="15" fill="#666666" font-style="italic" text-anchor="middle" dominant-baseline="middle">sum reported &#247; sum expected</text>
-<rect x="1380" y="260" width="200" height="130" rx="2" fill="white" stroke="#222222" stroke-width="1.6"/>
-<rect x="1386" y="266" width="188" height="118" fill="none" stroke="#222222" stroke-width="1.1"/>
-<text x="1480" y="300" font-size="25" fill="#222222" font-weight="bold" text-anchor="middle" dominant-baseline="middle">SPI</text>
-<text x="1480" y="334" font-size="15" fill="#444444" font-style="italic" text-anchor="middle" dominant-baseline="middle">district ratio &#247;</text>
-<text x="1480" y="356" font-size="15" fill="#444444" font-style="italic" text-anchor="middle" dominant-baseline="middle">national ratio</text>
+<rect x="1060" y="255" width="220" height="140" rx="2" fill="white" stroke="#222222" stroke-width="1.6"/>
+<rect x="1066" y="261" width="208" height="128" fill="none" stroke="#222222" stroke-width="1.1"/>
+<text x="1170" y="300" font-size="25" fill="#222222" font-weight="bold" text-anchor="middle" dominant-baseline="middle">SPI</text>
+<text x="1170" y="334" font-size="15" fill="#444444" font-style="italic" text-anchor="middle" dominant-baseline="middle">reported &#247;</text>
+<text x="1170" y="356" font-size="15" fill="#444444" font-style="italic" text-anchor="middle" dominant-baseline="middle">expected</text>
+<rect x="1340" y="440" width="240" height="120" rx="2" fill="white" stroke="#888888" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="1460" y="474" font-size="17" fill="#555555" font-weight="bold" text-anchor="middle" dominant-baseline="middle">National observed-</text>
+<text x="1460" y="498" font-size="17" fill="#555555" font-weight="bold" text-anchor="middle" dominant-baseline="middle">to-expected ratio</text>
+<text x="1460" y="526" font-size="15" fill="#888888" font-style="italic" text-anchor="middle" dominant-baseline="middle">optional divisor</text>
 <path d="M310,90 L375,135" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
 <path d="M310,230 L375,185" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
 <path d="M670,160 L735,160" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
 <path d="M460,430 L735,470" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
 <path d="M458,545 L735,510" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
-<path d="M980,150 L1045,150" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
-<path d="M980,195 L1045,450" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
-<path d="M980,450 L1045,200" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
-<path d="M980,500 L1045,500" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
-<path d="M1310,165 L1375,290" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
-<path d="M1310,485 L1375,360" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
+<path d="M980,170 L1055,285" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
+<path d="M980,480 L1055,365" fill="none" stroke="#222222" stroke-width="1.7" marker-end="url(#ah)"/>
+<path d="M1400,435 L1285,375" fill="none" stroke="#888888" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#ah)"/>
 <rect x="60" y="655" width="34" height="22" fill="#D9D9D9" stroke="#222222" stroke-width="1"/><text x="105" y="666" font-size="15" fill="#222222" text-anchor="start" dominant-baseline="middle">input data</text>
 <rect x="260" y="655" width="34" height="22" fill="white" stroke="#222222" stroke-width="1"/><text x="305" y="666" font-size="15" fill="#222222" text-anchor="start" dominant-baseline="middle">model or derived quantity</text>
 <rect x="560" y="655" width="34" height="22" fill="white" stroke="#222222" stroke-width="1"/><rect x="565" y="660" width="24" height="12" fill="none" stroke="#222222" stroke-width="0.8"/><text x="605" y="666" font-size="15" fill="#222222" text-anchor="start" dominant-baseline="middle">index</text>

@@ -155,7 +155,9 @@ test_that("every level covers the assessment years only", {
   dq <- do.call(spi_index, c(args, level = "district_quarter"))
   expect_identical(nrow(dq$summary), 6L * 12L)
 
-  dt <- do.call(spi_index, c(args, level = "district_total"))
+  dt <- do.call(
+    spi_index, c(args, level = "district_total", centre = "national")
+  )
   expect_identical(nrow(dt$summary), 6L)
   per_district <- assessed |>
     dplyr::summarise(observed = sum(count), .by = "adm2_guid")
@@ -272,8 +274,9 @@ test_that("centring is per assessment year", {
     d$cases, d$population, d$adj,
     first_assessment = 2018, id_col = "adm2_guid", verbose = FALSE
   )
-  cen <- do.call(spi_index, args)
-  raw <- do.call(spi_index, c(args, centre = "none"))
+  cen <- do.call(spi_index, c(args, centre = "national"))
+  raw <- do.call(spi_index, args)
+  expect_identical(raw$centre, "none")
   expect_identical(cen$centre, "national")
   expect_null(raw$national)
   expect_false("national_oe" %in% names(raw$summary))

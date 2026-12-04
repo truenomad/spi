@@ -116,32 +116,32 @@ body { margin: 0; background: #ffffff; font-family: "Source Sans 3", system-ui, 
       </div>
       <div style="margin-top: 11px; font-size: 14.5px; line-height: 1.32; color: #16406e;">SPI compares the observed number of non-polio AFP cases with the number expected for each district, based on its own characteristics (e.g. population, season, history and neighbours).</div>
       <div style="margin-top: 12px; background: #e6e0f7; border: 1px solid #cfc6ec; border-radius: 6px; padding: 9px 13px; display: flex; align-items: center; gap: 13px;">
-        <div style="font-family: Archivo, sans-serif; font-weight: 700; font-size: 22px; color: #10284f;">Ratio =</div>
+        <div style="font-family: Archivo, sans-serif; font-weight: 700; font-size: 22px; color: #10284f;">SPI =</div>
         <div style="flex: 1 1 auto; background: #ffffff; border: 1px solid #cfc6ec; border-radius: 4px; padding: 4px 10px; text-align: center; font-size: 14px; color: #16406e;">
           <div style="padding-bottom: 3px;">Observed non-polio AFP cases</div>
           <div style="border-top: 1.5px solid #10284f; padding-top: 3px;">Expected non-polio AFP cases</div>
         </div>
       </div>
-      <div style="margin-top: 7px; font-size: 13.5px; line-height: 1.3; color: #16406e;">By default, SPI = district ratio ÷ national ratio. With centre = "none", SPI is the district ratio alone.</div>
+      <div style="margin-top: 7px; font-size: 13.5px; line-height: 1.3; color: #16406e;">Optional: with centre = "national", SPI is also divided by the national ratio.</div>
       <div style="margin-top: 13px; display: flex; flex-direction: column; gap: 11px;">
         <div style="display: flex; align-items: center; gap: 12px;">
           <svg width="22" height="30" viewBox="0 0 22 30" style="flex: 0 0 auto;"><path d="M11 30L1 15h6.5V0h7v15H21z" fill="#e8492b"></path></svg>
           <div style="flex: 0 0 82px; font-family: Archivo, sans-serif; font-weight: 700; font-size: 18px; color: #d13c1f;">SPI &lt; 1</div>
-          <div style="font-size: 14px; line-height: 1.28; color: #16406e;">District ratio below national ratio (default)</div>
+          <div style="font-size: 14px; line-height: 1.28; color: #16406e;">Fewer cases reported than expected</div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <svg width="22" height="30" viewBox="0 0 22 30" style="flex: 0 0 auto;"><rect x="0" y="11" width="22" height="8" rx="4" fill="#5d7085"></rect></svg>
           <div style="flex: 0 0 82px; font-family: Archivo, sans-serif; font-weight: 700; font-size: 18px; color: #5d7085;">SPI = 1</div>
-          <div style="font-size: 14px; line-height: 1.28; color: #16406e;">District ratio equals national ratio</div>
+          <div style="font-size: 14px; line-height: 1.28; color: #16406e;">Reported cases equal expected cases</div>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <svg width="22" height="30" viewBox="0 0 22 30" style="flex: 0 0 auto;"><path d="M11 0l10 15h-6.5v15h-7V15H1z" fill="#1e9e4a"></path></svg>
           <div style="flex: 0 0 82px; font-family: Archivo, sans-serif; font-weight: 700; font-size: 18px; color: #1a8f42;">SPI &gt; 1</div>
-          <div style="font-size: 14px; line-height: 1.28; color: #16406e;">District ratio above national ratio (default)</div>
+          <div style="font-size: 14px; line-height: 1.28; color: #16406e;">More cases reported than expected</div>
         </div>
       </div>
       <div style="margin-top: 13px; background: #e6e0f7; border: 1px solid #cfc6ec; border-radius: 6px; padding: 10px 12px; font-size: 13.5px; line-height: 1.32; color: #16406e;">Use SPI alongside the NPAFP rate to identify districts reporting fewer cases than expected, including those that meet the NPAFP target.</div>
-      <div style="margin-top: 9px; background: #e6e0f7; border: 1px solid #cfc6ec; border-radius: 6px; padding: 10px 12px; font-size: 13.5px; line-height: 1.32; color: #16406e;">With national centring, SPI 0.95 means the district ratio is 5% below the national ratio; SPI 0.70 means it is 30% below. SPI = 1 is the reference point. Lower values may focus review; they are not validated action thresholds.</div>
+      <div style="margin-top: 9px; background: #e6e0f7; border: 1px solid #cfc6ec; border-radius: 6px; padding: 10px 12px; font-size: 13.5px; line-height: 1.32; color: #16406e;">SPI 0.95 means the district reported 5% fewer cases than expected; SPI 0.70 means it reported 30% fewer. SPI = 1 is the reference point. Lower values may focus review; they are not validated action thresholds.</div>
     </div>
   </div>
 

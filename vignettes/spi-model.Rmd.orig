@@ -121,12 +121,12 @@ spi_year$windows
 `spi_index()` sums observed and expected counts to the chosen level and calculates SPI for each posterior draw. Annual SPI is generally more stable for review because many districts report few AFP cases per month. Monthly SPI helps show how reporting varies within a year. Each call refits the model for every assessment year, so these take as long as the first:
 
 ```{r spi-options, eval = FALSE}
-spi_raw <- spi_index(
+spi_national <- spi_index(
   cases = synth$cases,
   population = synth$population,
   adjacency = synth$boundaries,
   first_assessment = 2018,
-  centre = "none",
+  centre = "national",
   id_col = "adm2_guid"
 )
 spi_month <- spi_index(
@@ -139,7 +139,7 @@ spi_month <- spi_index(
 )
 ```
 
-With `centre = "national"`, the default, each district's observed-to-expected ratio is divided by the national ratio for the same period. With `centre = "none"`, SPI is the uncentred district observed-to-expected ratio. [Interpreting SPI](spi-interpretation.html#national-centring) explains the difference with a worked example.
+By default, SPI is each district's observed-to-expected ratio. With `centre = "national"`, that ratio is also divided by the national ratio for the same period, and `spi_national$national` reports the national ratio for each year. Review it separately: a centred SPI can stay unchanged when district and national ratios change together. [Interpreting SPI](spi-interpretation.html#comparing-with-the-national-ratio) explains the difference with a worked example.
 
 ## Understand the output
 
@@ -156,12 +156,6 @@ spi_year |>
 ::: {.alert .alert-info}
 A zero SPI does not imply zero uncertainty about surveillance. When no cases are observed, the ratio is zero for every posterior draw of the expected count, so the reported SPI interval is also zero.
 :::
-
-`spi_year$national` reports the national observed-to-expected ratio for each year (`national_oe`). Centred SPI divides each district's ratio by this value, so review it separately: district SPI can stay unchanged when district and national ratios change together.
-
-```{r national}
-spi_year$national
-```
 
 `summary()` gives diagnostics across all district-years, including the median SPI, the overall observed-to-expected ratio, and the share of credible intervals that exclude 1. A `flag` shows that a summary falls outside a range set by the package. These ranges help identify results to inspect; they have not been validated as tests of surveillance quality or model fit:
 

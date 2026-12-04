@@ -80,10 +80,10 @@ comparison$district_year |>
 #> # A tibble: 4 x 2
 #>   category                 district_years
 #>   <fct>                             <int>
-#> 1 Neither below                       691
-#> 2 SPI below threshold only            730
-#> 3 NPAFP below target only              29
-#> 4 Both below                          202
+#> 1 Neither below                       719
+#> 2 SPI below threshold only            702
+#> 3 NPAFP below target only              26
+#> 4 Both below                          205
 ```
 
 Three panels for one year show the conventional NPAFP rate, the posterior median SPI, and the SPI and NPAFP category of each district:
@@ -158,23 +158,23 @@ fg
 #> # A tibble: 3 x 3
 #>   verdict                 n   pct
 #>   <chr>               <int> <dbl>
-#> 1 Priority for review    86  36.4
-#> 2 Monitor                57  24.2
-#> 3 No SPI indication      93  39.4
-#> # A tibble: 86 x 11
+#> 1 Priority for review    33  14  
+#> 2 Monitor                55  23.3
+#> 3 No SPI indication     148  62.7
+#> # A tibble: 33 x 11
 #>    district   obs   exp   spi cri       npafp extent persist transport adequacy
 #>    <chr>    <int> <dbl> <dbl> <chr>     <dbl> <lgl>  <lgl>       <dbl>    <dbl>
-#>  1 Khandor      0   2.2   0   0.00-0.00   0   TRUE   TRUE           NA       NA
-#>  2 Vasheth      0   0.7   0   0.00-0.00   0   TRUE   FALSE          NA       NA
-#>  3 Arddor       0   1.6   0   0.00-0.00   0   TRUE   TRUE           NA       NA
-#>  4 Ardor        0   1.1   0   0.00-0.00   0   TRUE   TRUE           NA       NA
-#>  5 Doloth       0   1.1   0   0.00-0.00   0   TRUE   TRUE           NA       NA
-#>  6 Raenan       0   1     0   0.00-0.00   0   TRUE   TRUE           NA       NA
-#>  7 Chakis       0   1.7   0   0.00-0.00   0   TRUE   TRUE           NA       NA
-#>  8 Vashoth      0   2.2   0   0.00-0.00   0   TRUE   TRUE           NA       NA
-#>  9 Nentha       2  14.9   0.1 0.09-0.12   2   TRUE   FALSE         100      100
-#> 10 Suzil        1   7.7   0.1 0.08-0.12   1.6 TRUE   TRUE          100      100
-#> # i 76 more rows
+#>  1 Khandor      0   2.2  0    0.00-0.00   0   TRUE   TRUE           NA       NA
+#>  2 Arddor       0   1.6  0    0.00-0.00   0   TRUE   TRUE           NA       NA
+#>  3 Ardor        0   1.1  0    0.00-0.00   0   TRUE   TRUE           NA       NA
+#>  4 Doloth       0   1.1  0    0.00-0.00   0   TRUE   TRUE           NA       NA
+#>  5 Raenan       0   1    0    0.00-0.00   0   TRUE   TRUE           NA       NA
+#>  6 Chakis       0   1.7  0    0.00-0.00   0   TRUE   TRUE           NA       NA
+#>  7 Kiroth       0   1.4  0    0.00-0.00   0   TRUE   FALSE          NA       NA
+#>  8 Vashoth      0   2.1  0    0.00-0.00   0   FALSE  TRUE           NA       NA
+#>  9 Suzil        1   7.9  0.13 0.09-0.19   1.6 FALSE  TRUE          100      100
+#> 10 Sarntha      1   5.3  0.19 0.12-0.30   1.1 FALSE  TRUE          100      100
+#> # i 23 more rows
 #> # i 1 more variable: verdict <chr>
 ```
 
@@ -195,8 +195,8 @@ fg$focal |>
 #> 1 Khandor   Priori~       0                 NA   NA                         NA  
 #> 2 Yolar     No SPI~      12                 66.7 TRUE                       91.7
 #> 3 Ostan     No SPI~      43                 66.7 TRUE                       79.1
-#> 4 Hartha    Monitor      68                 97.0 FALSE                      88.2
-#> 5 Munis     Priori~       1                100   NA                        100  
+#> 4 Hartha    No SPI~      68                 97.0 FALSE                      88.2
+#> 5 Munis     Monitor       1                100   NA                        100  
 #> 6 Zimmar    No SPI~      15                 80   FALSE                      60  
 #> # i 1 more variable: adequacy_concern <lgl>
 ```
@@ -219,14 +219,14 @@ These labels help decide which districts to review first. They do not establish 
 
 Set `spi_cut` to `0.80`, `0.60`, or `0.40` to focus on progressively larger relative shortfalls. These cutoffs select districts for review; they have not been validated as thresholds for taking action.
 
-| Chosen SPI cutoff | Districts included | Interpretation with national centring |
+| Chosen SPI cutoff | Districts included | Interpretation |
 | --- | --- | --- |
-| `1.00` (package default) | SPI below 1 | District O:E below national O:E |
-| `0.80` | SPI below 0.80 | District O:E >20% below national O:E |
-| `0.60` | SPI below 0.60 | District O:E >40% below national O:E |
-| `0.40` | SPI below 0.40 | District O:E >60% below national O:E |
+| `1.00` (package default) | SPI below 1 | Fewer cases than expected |
+| `0.80` | SPI below 0.80 | More than 20% fewer cases than expected |
+| `0.60` | SPI below 0.60 | More than 40% fewer cases than expected |
+| `0.40` | SPI below 0.40 | More than 60% fewer cases than expected |
 
-This table assumes `centre = "national"`, the default. With `centre = "none"`, the same cutoffs apply to the uncentred district O:E. These cutoffs help focus review; they are not validated boundaries between adequate and inadequate surveillance. Continue to review concerns from timeliness, stool adequacy, or other indicators even when a district is above the chosen SPI cutoff.
+With `centre = "national"`, the same cutoffs apply to the district ratio relative to the national ratio, so a cutoff of 0.80 selects districts whose ratio is more than 20% below the national ratio. These cutoffs help focus review; they are not validated boundaries between adequate and inadequate surveillance. Continue to review concerns from timeliness, stool adequacy, or other indicators even when a district is above the chosen SPI cutoff.
 
 Changing `spi_cut` changes which district-years enter review and how extent and persistence are assessed. The strength check still compares the 90% credible interval with 1. To use the same cutoff in the comparison, also set `spi_threshold` in `spi_compare_npafp()`. Record the cutoff with the results.
 
@@ -254,15 +254,15 @@ purrr::map(c(1, 0.8, 0.6), function(cut) {
 #> # A tibble: 9 x 3
 #>   verdict             district_years spi_cut
 #>   <fct>                        <int>   <dbl>
-#> 1 Priority for review             86     1  
-#> 2 Monitor                         57     1  
-#> 3 No SPI indication               93     1  
-#> 4 Priority for review             60     0.8
-#> 5 Monitor                         31     0.8
-#> 6 No SPI indication              145     0.8
-#> 7 Priority for review             37     0.6
-#> 8 Monitor                         18     0.6
-#> 9 No SPI indication              181     0.6
+#> 1 Priority for review             33     1  
+#> 2 Monitor                         55     1  
+#> 3 No SPI indication              148     1  
+#> 4 Priority for review             27     0.8
+#> 5 Monitor                         33     0.8
+#> 6 No SPI indication              176     0.8
+#> 7 Priority for review             19     0.6
+#> 8 Monitor                         16     0.6
+#> 9 No SPI indication              201     0.6
 ```
 
 ## Changing the classification rule
@@ -297,14 +297,14 @@ dplyr::bind_rows(
 #> # A tibble: 8 x 3
 #>   spi_rule category                     n
 #>   <chr>    <fct>                    <int>
-#> 1 median   Neither below              691
-#> 2 median   SPI below threshold only   730
-#> 3 median   NPAFP below target only     29
-#> 4 median   Both below                 202
-#> 5 interval Neither below              896
-#> 6 interval SPI below threshold only   525
-#> 7 interval NPAFP below target only     52
-#> 8 interval Both below                 179
+#> 1 median   Neither below              719
+#> 2 median   SPI below threshold only   702
+#> 3 median   NPAFP below target only     26
+#> 4 median   Both below                 205
+#> 5 interval Neither below             1029
+#> 6 interval SPI below threshold only   392
+#> 7 interval NPAFP below target only     65
+#> 8 interval Both below                 166
 
 dplyr::bind_rows(
   median = label_counts(comparison),
@@ -314,12 +314,12 @@ dplyr::bind_rows(
 #> # A tibble: 6 x 3
 #>   spi_rule verdict             district_years
 #>   <chr>    <fct>                        <int>
-#> 1 median   Priority for review             86
-#> 2 median   Monitor                         57
-#> 3 median   No SPI indication               93
-#> 4 interval Priority for review             86
-#> 5 interval Monitor                         21
-#> 6 interval No SPI indication              129
+#> 1 median   Priority for review             33
+#> 2 median   Monitor                         55
+#> 3 median   No SPI indication              148
+#> 4 interval Priority for review             33
+#> 5 interval Monitor                         10
+#> 6 interval No SPI indication              193
 ```
 
 ## With the simple SPI
@@ -357,12 +357,12 @@ dplyr::bind_rows(
 #> # A tibble: 6 x 3
 #>   spi    verdict             district_years
 #>   <chr>  <fct>                        <int>
-#> 1 model  Priority for review             86
-#> 2 model  Monitor                         57
-#> 3 model  No SPI indication               93
-#> 4 simple Priority for review             25
-#> 5 simple Monitor                         16
-#> 6 simple No SPI indication              195
+#> 1 model  Priority for review             33
+#> 2 model  Monitor                         55
+#> 3 model  No SPI indication              148
+#> 4 simple Priority for review             14
+#> 5 simple Monitor                          9
+#> 6 simple No SPI indication              213
 ```
 
 Set `spi_cut` to choose a different cutoff for the simple SPI. Seasonal context needs monthly model-based SPI results (`spi_month`), so it is not available from the simple SPI alone.
